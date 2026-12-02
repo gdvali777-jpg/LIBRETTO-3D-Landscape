@@ -10,7 +10,7 @@ test('english and russian copy has no Georgian letters', async ({ page }) => {
   for (const lang of ['en', 'ru']) {
     await page.goto(`/?view=3d&lang=${lang}`);
     await page.waitForFunction(() => window.__libretto);
-    await page.locator('#labels .poi.school .poi-name').waitFor({ state: 'attached' });
+    await page.locator('#labels .poi.school .poi-name').first().waitFor({ state: 'attached' });
     const labels = await page.locator('#labels .poi-name').allTextContents();
     expect(labels.join('\n')).not.toMatch(GEORGIAN);
     await page.locator('#places-btn').click();
