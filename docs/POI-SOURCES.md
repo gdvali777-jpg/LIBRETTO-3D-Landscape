@@ -29,3 +29,14 @@ Minutes are `max(1, round(straight-line metres × 1.3 / 80))`, marked approximat
 
 - Bus stop: the info card gives 3 minutes, but the extract has no `highway=bus_stop` nodes (the Overpass query for them timed out twice on 2 Dec 2026). Add it from OSM before launch.
 - Metro: the nearest station is well over 1 km away, so no metro walk line is drawn.
+
+## Bus stops
+
+Added 2 Dec 2026 from OpenStreetMap (Overpass, 700 m around the plot):
+
+| id | OSM node | Name | Distance |
+| --- | --- | --- | --- |
+| bus-eristavi | 3691148909 | რაფიელ ერისთავის ქუჩა / Rapiel Eristavi Street | 110 m |
+| bus-tsu | 1822974751 | სახელმწიფო უნივერსიტეტი / State University | 290 m |
+
+The info card gives the bus stop as 3 minutes away; the Eristavi stop is the nearest one.

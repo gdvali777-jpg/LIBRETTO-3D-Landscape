@@ -84,6 +84,8 @@ const POI_ICON = {
 };
 const POIS = [
   { id: 'tsu', cat: 'school', icon: 'U', x: 61, z: -80, ka: 'თსუ, IV კორპუსი', en: 'TSU, Building 4', ru: 'ТГУ, корпус 4', short: { ka: 'თსუ IV', en: 'TSU 4', ru: 'ТГУ 4' }, m: 101, src: 'osm' },
+  { id: 'bus-eristavi', cat: 'bus', icon: 'B', x: -74, z: -81, ka: 'გაჩერება — რაფიელ ერისთავის ქუჩა', en: 'Bus stop — Rapiel Eristavi St', ru: 'Остановка — ул. Рафиэля Эристави', short: { ka: 'გაჩერება', en: 'Bus stop', ru: 'Остановка' }, m: 110, src: 'osm' },
+  { id: 'bus-tsu', cat: 'bus', icon: 'B', x: 274, z: -95, ka: 'გაჩერება — სახელმწიფო უნივერსიტეტი', en: 'Bus stop — State University', ru: 'Остановка — Государственный университет', short: { ka: 'გაჩ. უნივერსიტეტი', en: 'Stop: University', ru: 'Ост. Университет' }, m: 290, src: 'osm' },
   { id: 'garden', cat: 'park', icon: 'P', x: -50, z: 117, ka: 'მრგვალი ბაღი', en: 'Round Garden', ru: 'Круглый сад', short: { ka: 'მრგვალი ბაღი', en: 'Round Garden', ru: 'Круглый сад' }, m: 127, src: 'osm' },
   { id: 'kinder', cat: 'kinder', icon: 'K', x: 62, z: 193, ka: 'საბავშვო ბაღი Bright Futures', en: 'Bright Futures Preschool', ru: 'Детский сад Bright Futures', short: { ka: 'Bright Futures', en: 'Bright Futures', ru: 'Bright Futures' }, m: 202, src: 'osm' },
   { id: 'school', cat: 'school', icon: '21', x: 350, z: 60, ka: '№21 საჯარო სკოლა', en: 'Public School #21', ru: 'Публичная школа №21', short: { ka: 'სკოლა №21', en: 'School #21', ru: 'Школа №21' }, m: 355, src: 'osm' },
@@ -1982,7 +1984,7 @@ document.querySelectorAll('[data-layer]').forEach((i) => i.addEventListener('cha
   if (i.dataset.layer === 'labels') {
     app.classList.toggle('hide-labels', !i.checked);
     if (!i.checked) enabledCats.clear();
-    else placeCats().forEach((c) => { if (['school', 'park', 'kinder'].includes(c)) enabledCats.add(c); });
+    else placeCats().forEach((c) => { if (['school', 'park', 'kinder', 'bus'].includes(c)) enabledCats.add(c); });
     paintPlaces();
     syncPoi();
   } else state.scene?.setLayer(i.dataset.layer, i.checked);
@@ -2062,7 +2064,7 @@ function showHint() {
 function hasWebGL() { return !!(window.WebGL2RenderingContext || window.WebGLRenderingContext); }
 
 const PLACE_ORDER = ['school', 'park', 'kinder', 'health', 'shop', 'bus', 'metro', 'bank'];
-const enabledCats = new Set(['school', 'park', 'kinder']);
+const enabledCats = new Set(['school', 'park', 'kinder', 'bus']);
 let placesOpen = false;
 let placesListOpen = false;
 // Render view has no map to pin places on, so the chosen categories show as cards over the still.
