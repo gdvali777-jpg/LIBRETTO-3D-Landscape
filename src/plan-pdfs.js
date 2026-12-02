@@ -41,8 +41,8 @@ export function combinedFile(apt) {
 
 export function planFiles(catalog, apt) {
   if (!catalog || !apt || apt.block === 'IV') return null;
-  if (apt.block === 'GD') {
-    const block = catalog.GD;
+  if (apt.block === 'LB') {
+    const block = catalog.LB;
     if (!block) return null;
     return {
       floor: block.floors?.[String(apt.floor)] || null,

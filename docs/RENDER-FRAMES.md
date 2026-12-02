@@ -1,6 +1,6 @@
 # Render spinner frames
 
-The `?view=render` view is a frame-sequence spinner. It plays a list of stills, dragged left and right like a turntable, with an SVG backlight for each block and for each residential floor. The still shipped today (`hero`, the official ExtCam_05 distant view of the whole tower) is a **stop-frame** only. It is not a 360° turn. Intermediate frames from the schematic Three.js model were not inserted: that model does not share the render camera, and putting it between the photographs would break the illusion.
+The `?view=render` view is a frame-sequence spinner. It plays a list of stills, dragged left and right like a turntable, with an SVG backlight for each block and for each residential floor. The still shipped today (`hero`, the official C1 street render from 08_Exterior Renders) is a **stop-frame** only. `hero-night` (C1_Night, same camera) is in the data file; the site shows the day still only. It is not a 360° turn. Intermediate frames from the schematic Three.js model were not inserted: that model does not share the render camera, and putting it between the photographs would break the illusion.
 
 The viewer reads `public/data/render-frames.json`.
 
@@ -65,3 +65,8 @@ A script can then trace the block-ID regions into `blocks` polygons and, where a
 This is a hand trace, not a mask pass.
 
 **hero** (ExtCam_05_R2, source 5000×2812, web 1920×1080, distant elevated view). One residential shaft, block GD. The polygon is the window wall, under the crown and above the copper podium. `floorK` is 0 because the floors read evenly. Replace the trace when a real ID pass exists. Do not hand-edit prices, statuses, or apartment counts in this pipeline; the viewer reads those from `apartments.json`.
+
+
+## Libretto: perspective edges
+
+C1 is a low street view of the corner, so floor lines slope on both faces. A frame may carry `edges[block]`: the facade's vertical edges from left to right, each as `[[top x, top y], [bottom x, bottom y]]` in source pixels (left edge, near corner, right edge). The viewer then cuts each floor between the same fractions along every edge instead of slicing horizontally. `floorK` still thins the upper floors. The top of each edge is the roof line; the bottom is the top of the commercial ground floor.

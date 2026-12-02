@@ -1,0 +1,399 @@
+{
+ "renders": {
+  "hero": [
+   1600,
+   2000
+  ],
+  "hero-night": [
+   1600,
+   2000
+  ],
+  "ext-01": [
+   1600,
+   900
+  ],
+  "ext-02": [
+   1280,
+   1600
+  ],
+  "ext-03": [
+   1600,
+   900
+  ],
+  "ext-04": [
+   1600,
+   900
+  ],
+  "ext-05": [
+   1280,
+   1600
+  ]
+ },
+ "lobby": [
+  {
+   "file": "lobby/01.webp",
+   "n": "1",
+   "w": 1600,
+   "h": 900
+  },
+  {
+   "file": "lobby/02.webp",
+   "n": "2",
+   "w": 1600,
+   "h": 2133
+  },
+  {
+   "file": "lobby/03.webp",
+   "n": "3",
+   "w": 1600,
+   "h": 2133
+  },
+  {
+   "file": "lobby/04.webp",
+   "n": "4",
+   "w": 1600,
+   "h": 2133
+  },
+  {
+   "file": "lobby/05.webp",
+   "n": "5",
+   "w": 1600,
+   "h": 900
+  }
+ ],
+ "plans": {
+  "T1": {
+   "ალეგრო": {
+    "plan_3d": "plans/3d/T1-allegro.webp",
+    "plan_2d": "plans/2d/T1-allegro.webp"
+   },
+   "დოლჩე": {
+    "plan_3d": "plans/3d/T1-dolce.webp",
+    "plan_2d": "plans/2d/T1-dolce.webp"
+   },
+   "არია": {
+    "plan_3d": "plans/3d/T1-aria.webp",
+    "plan_2d": "plans/2d/T1-aria.webp"
+   },
+   "რომანსი": {
+    "plan_2d": "plans/2d/T1-romance.webp"
+   },
+   "აკაპელა": {
+    "plan_2d": "plans/2d/T1-acappella.webp"
+   },
+   "პრიმა": {
+    "plan_2d": "plans/2d/T1-prima.webp"
+   },
+   "დაისი": {
+    "plan_2d": "plans/2d/T1-daisi.webp"
+   }
+  },
+  "T2": {
+   "ალეგრო": {
+    "plan_3d": "plans/3d/T2-allegro.webp",
+    "plan_2d": "plans/2d/T2-allegro.webp"
+   },
+   "დოლჩე": {
+    "plan_3d": "plans/3d/T2-dolce.webp",
+    "plan_2d": "plans/2d/T2-dolce.webp"
+   },
+   "არია": {
+    "plan_3d": "plans/3d/T2-aria.webp",
+    "plan_2d": "plans/2d/T2-aria.webp"
+   },
+   "რომანსი": {
+    "plan_3d": "plans/3d/T2-romance.webp",
+    "plan_2d": "plans/2d/T2-romance.webp"
+   },
+   "აკაპელა": {
+    "plan_3d": "plans/3d/T2-acappella.webp",
+    "plan_2d": "plans/2d/T2-acappella.webp"
+   },
+   "პრიმა": {
+    "plan_3d": "plans/3d/T2-prima.webp",
+    "plan_2d": "plans/2d/T2-prima.webp"
+   },
+   "დაისი": {
+    "plan_3d": "plans/3d/T2-daisi.webp",
+    "plan_2d": "plans/2d/T2-daisi.webp"
+   }
+  },
+  "T3": {
+   "ალეგრო": {
+    "plan_3d": "plans/3d/T3-allegro.webp",
+    "plan_2d": "plans/2d/T3-allegro.webp"
+   },
+   "დოლჩე": {
+    "plan_3d": "plans/3d/T3-dolce.webp",
+    "plan_2d": "plans/2d/T3-dolce.webp"
+   },
+   "არია": {
+    "plan_3d": "plans/3d/T3-aria.webp",
+    "plan_2d": "plans/2d/T3-aria.webp"
+   },
+   "რომანსი": {
+    "plan_3d": "plans/3d/T3-romance.webp",
+    "plan_2d": "plans/2d/T3-romance.webp"
+   },
+   "აკაპელა": {
+    "plan_3d": "plans/3d/T3-acappella.webp",
+    "plan_2d": "plans/2d/T3-acappella.webp"
+   },
+   "პრიმა": {
+    "plan_3d": "plans/3d/T3-prima.webp",
+    "plan_2d": "plans/2d/T3-prima.webp"
+   },
+   "დაისი": {
+    "plan_3d": "plans/3d/T3-daisi.webp",
+    "plan_2d": "plans/2d/T3-daisi.webp"
+   }
+  },
+  "T4": {
+   "არია": {
+    "plan_3d": "plans/3d/T4-aria.webp",
+    "plan_2d": "plans/2d/T4-aria.webp"
+   },
+   "რომანსი": {
+    "plan_3d": "plans/3d/T4-romance.webp",
+    "plan_2d": "plans/2d/T4-romance.webp"
+   },
+   "აკაპელა": {
+    "plan_3d": "plans/3d/T4-acappella.webp",
+    "plan_2d": "plans/2d/T4-acappella.webp"
+   },
+   "პრიმა": {
+    "plan_3d": "plans/3d/T4-prima.webp",
+    "plan_2d": "plans/2d/T4-prima.webp"
+   },
+   "დაისი": {
+    "plan_3d": "plans/3d/T4-daisi.webp",
+    "plan_2d": "plans/2d/T4-daisi.webp"
+   }
+  },
+  "T5": {
+   "არია": {
+    "plan_3d": "plans/3d/T5-aria.webp",
+    "plan_2d": "plans/2d/T5-aria.webp"
+   },
+   "რომანსი": {
+    "plan_3d": "plans/3d/T5-romance.webp",
+    "plan_2d": "plans/2d/T5-romance.webp"
+   },
+   "აკაპელა": {
+    "plan_3d": "plans/3d/T5-acappella.webp",
+    "plan_2d": "plans/2d/T5-acappella.webp"
+   },
+   "პრიმა": {
+    "plan_3d": "plans/3d/T5-prima.webp",
+    "plan_2d": "plans/2d/T5-prima.webp"
+   },
+   "დაისი": {
+    "plan_3d": "plans/3d/T5-daisi.webp",
+    "plan_2d": "plans/2d/T5-daisi.webp"
+   }
+  }
+ },
+ "drone": {
+  "10": [
+   {
+    "dir": "N",
+    "side": "",
+    "file": "drone/LB/10-N.webp",
+    "height_m": 32.3
+   },
+   {
+    "dir": "S",
+    "side": "",
+    "file": "drone/LB/10-S.webp",
+    "height_m": 32.2
+   }
+  ],
+  "11": [
+   {
+    "dir": "N",
+    "side": "",
+    "file": "drone/LB/11-N.webp",
+    "height_m": 35.6
+   },
+   {
+    "dir": "S",
+    "side": "",
+    "file": "drone/LB/11-S.webp",
+    "height_m": 35.6
+   }
+  ],
+  "12": [
+   {
+    "dir": "N",
+    "side": "",
+    "file": "drone/LB/12-N.webp",
+    "height_m": 39.0
+   },
+   {
+    "dir": "S",
+    "side": "",
+    "file": "drone/LB/12-S.webp",
+    "height_m": 39.0
+   }
+  ],
+  "13": [
+   {
+    "dir": "N",
+    "side": "",
+    "file": "drone/LB/13-N.webp",
+    "height_m": 42.2
+   },
+   {
+    "dir": "S",
+    "side": "",
+    "file": "drone/LB/13-S.webp",
+    "height_m": 42.4
+   }
+  ],
+  "14": [
+   {
+    "dir": "N",
+    "side": "",
+    "file": "drone/LB/14-N.webp",
+    "height_m": 45.8
+   },
+   {
+    "dir": "S",
+    "side": "",
+    "file": "drone/LB/14-S.webp",
+    "height_m": 45.8
+   }
+  ],
+  "15": [
+   {
+    "dir": "N",
+    "side": "",
+    "file": "drone/LB/15-N.webp",
+    "height_m": 49.2
+   },
+   {
+    "dir": "S",
+    "side": "",
+    "file": "drone/LB/15-S.webp",
+    "height_m": 49.2
+   }
+  ],
+  "2": [
+   {
+    "dir": "N",
+    "side": "",
+    "file": "drone/LB/02-N.webp",
+    "height_m": 5.0
+   },
+   {
+    "dir": "S",
+    "side": "",
+    "file": "drone/LB/02-S.webp",
+    "height_m": 5.0
+   }
+  ],
+  "3": [
+   {
+    "dir": "N",
+    "side": "",
+    "file": "drone/LB/03-N.webp",
+    "height_m": 8.4
+   },
+   {
+    "dir": "S",
+    "side": "",
+    "file": "drone/LB/03-S.webp",
+    "height_m": 8.4
+   }
+  ],
+  "4": [
+   {
+    "dir": "N",
+    "side": "",
+    "file": "drone/LB/04-N.webp",
+    "height_m": 11.8
+   },
+   {
+    "dir": "S",
+    "side": "",
+    "file": "drone/LB/04-S.webp",
+    "height_m": 11.8
+   }
+  ],
+  "5": [
+   {
+    "dir": "N",
+    "side": "",
+    "file": "drone/LB/05-N.webp",
+    "height_m": 15.2
+   },
+   {
+    "dir": "S",
+    "side": "",
+    "file": "drone/LB/05-S.webp",
+    "height_m": 15.2
+   }
+  ],
+  "6": [
+   {
+    "dir": "N",
+    "side": "",
+    "file": "drone/LB/06-N.webp",
+    "height_m": 18.6
+   },
+   {
+    "dir": "S",
+    "side": "",
+    "file": "drone/LB/06-S.webp",
+    "height_m": 18.6
+   }
+  ],
+  "7": [
+   {
+    "dir": "N",
+    "side": "",
+    "file": "drone/LB/07-N.webp",
+    "height_m": 22.0
+   },
+   {
+    "dir": "S",
+    "side": "",
+    "file": "drone/LB/07-S.webp",
+    "height_m": 22.0
+   }
+  ],
+  "8": [
+   {
+    "dir": "N",
+    "side": "",
+    "file": "drone/LB/08-N.webp",
+    "height_m": 25.4
+   },
+   {
+    "dir": "S",
+    "side": "",
+    "file": "drone/LB/08-S.webp",
+    "height_m": 25.4
+   }
+  ],
+  "9": [
+   {
+    "dir": "N",
+    "side": "",
+    "file": "drone/LB/09-N.webp",
+    "height_m": 28.8
+   },
+   {
+    "dir": "S",
+    "side": "",
+    "file": "drone/LB/09-S.webp",
+    "height_m": 28.8
+   }
+  ]
+ },
+ "sales": {
+  "floors": 14,
+  "units": 73
+ },
+ "video": 7044544
+}

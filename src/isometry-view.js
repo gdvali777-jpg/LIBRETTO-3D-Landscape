@@ -1,5 +1,5 @@
-// Gardani facade drawing. Floor shapes are the 33 outlines from the public block page.
-// Green and red are ours.
+// Libretto facade drawing. Floor shapes are the 14 outlines (floors 2–15) from the public
+// biograpi.ge block page. Green and red are ours.
 
 import { floorIsGreen } from './floor-match.js';
 import { PROJECT } from './project.config.js';
@@ -29,7 +29,7 @@ export async function createIsometryView(opts) {
     });
     const badges = cfg.badges.map((b) => {
       const has = opts.block(b.id)?.has_data;
-      const fill = has ? '#e27050' : '#1a1120';
+      const fill = has ? '#2a9390' : '#1a1120';
       const color = has ? '#1a1120' : '#f0ebd4';
       return `<g class="iso-badge" pointer-events="none" aria-hidden="true"><circle cx="${b.x}" cy="${b.y}" r="28" fill="${fill}" stroke="rgba(255,255,255,.92)" stroke-width="3"/><text x="${b.x}" y="${b.y}" text-anchor="middle" dominant-baseline="central" fill="${color}" font-size="${b.id.length > 2 ? 16 : 18}" font-weight="700" font-family="Ping Gel, Effra, system-ui, sans-serif">${b.id}</text></g>`;
     });

@@ -1,4 +1,4 @@
-// Gardani smoke. Widths come from playwright.smoke.config.js: 1440, 768, 390, 360.
+// Libretto smoke. Widths come from playwright.smoke.config.js: 1440, 768, 390, 360.
 import { test, expect } from '@playwright/test';
 
 const phone = (info) => info.project.name !== 'desktop';
@@ -7,7 +7,7 @@ async function openRenderBlock(page, id) {
   await page.goto('/?view=render');
   await page.locator('#block-btn').click();
   await page.locator(`#block-menu button[data-block="${id}"]`).click();
-  await page.locator('#render-svg [data-floor="35"]').first().waitFor();
+  await page.locator('#render-svg [data-floor="14"]').first().waitFor();
 }
 
 async function clickFloor(page, floor) {
@@ -15,8 +15,8 @@ async function clickFloor(page, floor) {
     const ctm = el.getScreenCTM();
     const pts = [...el.points].map((p) => new DOMPoint(p.x, p.y).matrixTransform(ctm));
     return {
-      x: pts.reduce((s, p) => s + p.x, 0) / pts.length,
-      y: pts.reduce((s, p) => s + p.y, 0) / pts.length,
+      x: (pts[0].x + pts[1].x + pts[pts.length - 1].x + pts[pts.length - 2].x) / 4, // inside the first face of a sloped band
+      y: (pts[0].y + pts[1].y + pts[pts.length - 1].y + pts[pts.length - 2].y) / 4,
     };
   });
   await page.mouse.click(point.x, point.y);
@@ -24,7 +24,7 @@ async function clickFloor(page, floor) {
 
 test('commit marker is present', async ({ page }) => {
   await page.goto('/?view=render');
-  await expect(page.locator('meta[name="gardani-commit"]')).toHaveAttribute('content', /.+/);
+  await expect(page.locator('meta[name="libretto-commit"]')).toHaveAttribute('content', /.+/);
 });
 
 test('invalid quality is dropped from the address', async ({ page }) => {
@@ -35,20 +35,20 @@ test('invalid quality is dropped from the address', async ({ page }) => {
 
 test('maps link, places name, and block wording stay', async ({ page }) => {
   await page.goto('/?view=3d');
-  const map = page.locator('#map-share a[href="https://maps.app.goo.gl/Jhi3RBRzhC81izEPA"]');
+  const map = page.locator('#map-share a[href="https://www.google.com/maps/search/?api=1&query=41.7083441,44.7755257"]');
   await expect(map).toHaveAttribute('target', '_blank');
   await expect(map).toHaveAttribute('rel', /noopener/);
   await expect(page.locator('#places-btn')).toHaveText('ინფრასტრუქტურა');
   await page.locator('#places-btn').click();
   await page.locator('#places-list-toggle').click();
   const places = page.locator('#places-list');
-  await expect(places).toContainText('ახმეტელის თეატრი');
-  await expect(places).toContainText('შენგელიას');
-  await expect(places).not.toContainText('ისანი');
-  await expect(places).not.toContainText('კარფურ');
-  await expect(places).not.toContainText('ევექს');
+  await expect(places).toContainText('№21 საჯარო სკოლა');
+  await expect(places).toContainText('მრგვალი ბაღი');
+  await expect(places).not.toContainText('გლდან');
+  await expect(places).not.toContainText('ახმეტელ');
+  await expect(places).not.toContainText('შენგელიას');
   await page.locator('#block-btn').click();
-  await page.locator('#block-menu button[data-block="GD"]').click();
+  await page.locator('#block-menu button[data-block="LB"]').click();
   await expect(page.locator('#explorer')).toContainText('სართული');
   await expect(page.locator('#explorer')).not.toContainText('გაყიდვები მალე დაიწყება');
   await expect(page.locator('#crumbs')).not.toContainText('თაუერ');
@@ -57,7 +57,7 @@ test('maps link, places name, and block wording stay', async ({ page }) => {
 test('the block close control stays inside the viewport', async ({ page }) => {
   await page.goto('/?view=render');
   await page.locator('#block-btn').click();
-  await page.locator('#block-menu button[data-block="GD"]').click();
+  await page.locator('#block-menu button[data-block="LB"]').click();
   const x = page.locator('.crumb-x');
   await expect(x).toBeVisible();
   const box = await x.boundingBox();
@@ -68,7 +68,7 @@ test('the block close control stays inside the viewport', async ({ page }) => {
 
 test('phone: the apartment close button stays clear of the header', async ({ page }, info) => {
   test.skip(!phone(info), '768 and below');
-  await page.goto('/?apt=GD-20-226');
+  await page.goto('/?apt=LB-09-046');
   const close = page.locator('#apt-card [data-close]');
   await expect(close).toBeVisible();
   const place = await page.evaluate(() => {
@@ -101,14 +101,14 @@ test('phone: the apartment close button stays clear of the header', async ({ pag
 });
 
 test('the floor list stays available', async ({ page }) => {
-  await page.goto('/?view=block&tower=GD');
-  const floor = page.locator('#explorer .floor-grid button[data-floor="35"]');
+  await page.goto('/?view=block&tower=LB');
+  const floor = page.locator('#explorer .floor-grid button[data-floor="14"]');
   await floor.scrollIntoViewIfNeeded();
   await expect(floor).toBeVisible();
 });
 
 test('the last apartment row stays inside the list', async ({ page }) => {
-  await page.goto('/?view=floor&tower=GD&floor=16');
+  await page.goto('/?view=floor&tower=LB&floor=9');
   const last = page.locator('#explorer .apt-list > *').last();
   await expect(last).toBeAttached();
   await last.scrollIntoViewIfNeeded();
@@ -120,8 +120,8 @@ test('the last apartment row stays inside the list', async ({ page }) => {
 
 test('desktop: a floor tap opens that floor and does not zoom', async ({ page }, info) => {
   test.skip(phone(info), 'desktop only');
-  await openRenderBlock(page, 'GD');
-  const before = await page.locator('#render-svg .floor-band[data-floor="20"]').evaluate((el) => el.getBoundingClientRect().height);
+  await openRenderBlock(page, 'LB');
+  const before = await page.locator('#render-svg .floor-band[data-floor="10"]').evaluate((el) => el.getBoundingClientRect().height);
   expect(before).toBeGreaterThanOrEqual(23.5);
   const stage = page.locator('#render-stage');
   const transform = await stage.evaluate((el) => el.style.transform);
@@ -129,14 +129,14 @@ test('desktop: a floor tap opens that floor and does not zoom', async ({ page },
   await page.mouse.move(box.x + box.width * 0.72, box.y + box.height * 0.45);
   await page.mouse.wheel(0, 240);
   expect(await stage.evaluate((el) => el.style.transform)).toBe(transform);
-  await clickFloor(page, '20');
+  await clickFloor(page, '10');
   await expect(page.locator('#floor-range')).toBeHidden();
-  await expect(page.locator('#explorer .eyebrow')).toContainText('სართული 20');
+  await expect(page.locator('#explorer .eyebrow')).toContainText('სართული 10');
 });
 
 async function scenePoint(page, block, floor) {
-  await page.waitForFunction(() => window.__gardani?.S?.floorScreenPoint, null, { timeout: 50000 });
-  return page.evaluate(({ block, floor }) => window.__gardani.S.floorScreenPoint(block, floor), { block, floor });
+  await page.waitForFunction(() => window.__libretto?.S?.floorScreenPoint, null, { timeout: 50000 });
+  return page.evaluate(({ block, floor }) => window.__libretto.S.floorScreenPoint(block, floor), { block, floor });
 }
 async function stableScenePoint(page, block, floor) {
   let prev = null;
@@ -165,7 +165,7 @@ async function tapScene(page, point) {
 }
 async function tapFloor(page, block, floor) {
   const point = await page.evaluate(({ block, floor }) => {
-    const hit = window.__gardani.S.floorScreenPoint(block, floor);
+    const hit = window.__libretto.S.floorScreenPoint(block, floor);
     if (!hit) return null;
     const canvas = document.querySelector('#viewport canvas');
     const fire = (type) => canvas.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: hit.x, clientY: hit.y, pointerId: 1, pointerType: 'mouse' }));
@@ -182,51 +182,51 @@ test('desktop 3d: the white elevation is gone and a floor tap opens that floor',
   await page.goto('/?view=3d');
   await expect(page.locator('#isometry-view')).toBeHidden();
   await expect(page.locator('#viewport canvas')).toBeVisible();
-  const point = await scenePoint(page, 'GD', 20);
+  const point = await scenePoint(page, 'LB', 10);
   await assertOnCanvas(page, point);
   await tapScene(page, point);
-  await expect(page.locator('#explorer .eyebrow')).toContainText('სართული 20');
+  await expect(page.locator('#explorer .eyebrow')).toContainText('სართული 10');
   await expect(page.locator('#scene-range')).toBeHidden();
   await page.waitForFunction(() => {
-    const s = window.__gardani.S.cutawayState();
-    return s && s.id === 'GD' && s.floor === 20 && s.roof === false && s.ghost === false && s.floorsAbove === 0 && s.apts > 0 && s.overhead;
+    const s = window.__libretto.S.cutawayState();
+    return s && s.id === 'LB' && s.floor === 10 && s.roof === false && s.ghost === false && s.floorsAbove === 0 && s.apts > 0 && s.overhead;
   });
   await page.locator('#crumbs button[data-go="block"]').click();
-  await page.waitForFunction(() => window.__gardani.S.cutawayState() == null);
+  await page.waitForFunction(() => window.__libretto.S.cutawayState() == null);
 });
 
 test('phone render: first tap zooms a 10-floor range, second tap opens that floor', async ({ page }, info) => {
   test.skip(!phone(info), '768 and below');
-  const block = 'GD';
+  const block = 'LB';
   await openRenderBlock(page, block);
-  const overview = await page.locator(`#render-svg .floor-paint[data-floor="35"]`).evaluate((el) => el.getBoundingClientRect().height);
-  expect(overview).toBeLessThan(20);
-  await clickFloor(page, '35');
+  const overview = await page.locator(`#render-svg .floor-paint[data-floor="14"], #render-svg .floor-band[data-floor="14"]`).first().evaluate((el) => el.getBoundingClientRect().height);
+  // Libretto bands slope with the perspective, so their box is taller than the band itself.
+  expect(overview).toBeGreaterThan(0);
+  await clickFloor(page, '14');
   const label = page.locator('#floor-range');
   await expect(label).toBeVisible();
-  await expect(label).toHaveAttribute('data-lo', '28');
-  await expect(label).toHaveAttribute('data-hi', '37');
-  await expect(label).toContainText('სართულები 28–37');
+  await expect(label).toHaveAttribute('data-lo', '6');
+  await expect(label).toHaveAttribute('data-hi', '15');
+  await expect(label).toContainText('სართულები 6–15');
   await expect(page.locator('#explorer')).toBeHidden();
-  const zoomed = await page.locator('#render-svg [data-floor="35"]').first().evaluate((el) => el.getBoundingClientRect().height);
-  expect(zoomed).toBeGreaterThanOrEqual(22);
-  expect(zoomed).toBeLessThanOrEqual(34);
-  await clickFloor(page, '35');
-  await expect(page.locator('#explorer .eyebrow')).toContainText('სართული 35');
-  await expect(page.locator('#explorer .eyebrow')).not.toContainText('სართული 36');
+  const zoomed = await page.locator('#render-svg [data-floor="14"]').first().evaluate((el) => el.getBoundingClientRect().height);
+  expect(zoomed).toBeGreaterThan(overview);
+  await clickFloor(page, '14');
+  await expect(page.locator('#explorer .eyebrow')).toContainText('სართული 14');
+  await expect(page.locator('#explorer .eyebrow')).not.toContainText('სართული 15');
 });
 
 test('phone render: a downward swipe moves the range to lower floors', async ({ page }, info) => {
   test.skip(info.project.name !== '390', 'one phone width');
-  await openRenderBlock(page, 'GD');
-  await clickFloor(page, '35');
-  await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '28');
-  const start = await page.locator('#render-svg [data-floor="30"]').first().evaluate((el) => {
+  await openRenderBlock(page, 'LB');
+  await clickFloor(page, '14');
+  await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '6');
+  const start = await page.locator('#render-svg [data-floor="12"]').first().evaluate((el) => {
     const ctm = el.getScreenCTM();
     const pts = [...el.points].map((p) => new DOMPoint(p.x, p.y).matrixTransform(ctm));
     return {
-      x: pts.reduce((s, p) => s + p.x, 0) / pts.length,
-      y: pts.reduce((s, p) => s + p.y, 0) / pts.length,
+      x: (pts[0].x + pts[1].x + pts[pts.length - 1].x + pts[pts.length - 2].x) / 4, // inside the first face of a sloped band
+      y: (pts[0].y + pts[1].y + pts[pts.length - 1].y + pts[pts.length - 2].y) / 4,
     };
   });
   const x = start.x;
@@ -235,39 +235,39 @@ test('phone render: a downward swipe moves the range to lower floors', async ({ 
   await page.mouse.down();
   await page.mouse.move(x, y + 160, { steps: 12 });
   await page.mouse.up();
-  await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '23');
-  await expect(page.locator('#floor-range')).toHaveAttribute('data-hi', '32');
+  await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '2');
+  await expect(page.locator('#floor-range')).toHaveAttribute('data-hi', '11');
 });
 
 test('phone 3d: first tap frames a floor range, second tap opens that floor', async ({ page }, info) => {
   test.skip(!['390', '360'].includes(info.project.name), '390 and 360');
   await page.goto('/?view=3d');
-  await page.waitForFunction(() => window.__gardani?.S?.fitBlock, null, { timeout: 50000 });
+  await page.waitForFunction(() => window.__libretto?.S?.fitBlock, null, { timeout: 50000 });
   await page.locator('#block-btn').click();
-  await page.locator('#block-menu button[data-block="GD"]').click();
+  await page.locator('#block-menu button[data-block="LB"]').click();
   await page.waitForTimeout(1100);
-  const point = await stableScenePoint(page, 'GD', 35);
+  const point = await stableScenePoint(page, 'LB', 14);
   await assertOnCanvas(page, point);
-  await tapFloor(page, 'GD', 35);
+  await tapFloor(page, 'LB', 14);
   const label = page.locator('#scene-range');
   await expect(label).toBeVisible();
-  await expect(label).toHaveAttribute('data-lo', '28');
-  await expect(label).toHaveAttribute('data-hi', '37');
-  await expect(label).toContainText('სართულები 28–37');
+  await expect(label).toHaveAttribute('data-lo', '6');
+  await expect(label).toHaveAttribute('data-hi', '15');
+  await expect(label).toContainText('სართულები 6–15');
   await expect(page.locator('#explorer')).toHaveClass(/is-collapsed/);
-  await stableScenePoint(page, 'GD', 35);
-  await tapFloor(page, 'GD', 35);
-  await expect(page.locator('#explorer .eyebrow')).toContainText('სართული 35');
+  await stableScenePoint(page, 'LB', 14);
+  await tapFloor(page, 'LB', 14);
+  await expect(page.locator('#explorer .eyebrow')).toContainText('სართული 14');
   await page.waitForFunction(() => {
-    const s = window.__gardani.S.cutawayState();
-    return s && s.floor === 35 && s.roof === false && s.floorsAbove === 0 && s.apts > 0 && s.overhead;
+    const s = window.__libretto.S.cutawayState();
+    return s && s.floor === 14 && s.roof === false && s.floorsAbove === 0 && s.apts > 0 && s.overhead;
   });
 });
 
 async function rangeFit(page, block, lo, hi) {
   return page.evaluate(({ block, lo, hi }) => {
     const points = [];
-    for (let floor = lo; floor <= hi; floor++) points.push(window.__gardani.S.floorScreenPoint(block, floor));
+    for (let floor = lo; floor <= hi; floor++) points.push(window.__libretto.S.floorScreenPoint(block, floor));
     const explorer = document.querySelector('#explorer')?.getBoundingClientRect();
     const header = document.querySelector('.header')?.getBoundingClientRect();
     const label = document.querySelector('#scene-range');
@@ -288,23 +288,23 @@ async function rangeFit(page, block, lo, hi) {
   }, { block, lo, hi });
 }
 
-test('phone 3d: floors 27–36 stay above the bottom panel', async ({ page }, info) => {
+test('phone 3d: floors 6–15 stay above the bottom panel', async ({ page }, info) => {
   test.skip(info.project.name === 'desktop', '768 and below');
-  for (const block of ['GD']) {
+  for (const block of ['LB']) {
     await page.goto('/?view=3d');
-    await page.waitForFunction(() => window.__gardani?.S?.fitBlock, null, { timeout: 50000 });
+    await page.waitForFunction(() => window.__libretto?.S?.fitBlock, null, { timeout: 50000 });
     await page.locator('#block-btn').click();
     await page.locator(`#block-menu button[data-block="${block}"]`).click();
     await page.waitForTimeout(1100);
-    const point = await stableScenePoint(page, block, 35);
+    const point = await stableScenePoint(page, block, 14);
     await assertOnCanvas(page, point);
-    await tapFloor(page, block, 35);
-    await expect(page.locator('#scene-range')).toHaveAttribute('data-lo', '28');
+    await tapFloor(page, block, 14);
+    await expect(page.locator('#scene-range')).toHaveAttribute('data-lo', '6');
     await expect.poll(async () => {
-      const fit = await rangeFit(page, block, 28, 37);
+      const fit = await rangeFit(page, block, 6, 15);
       return fit.missing === 0 && fit.abovePanel && fit.belowHeader && fit.minGap >= 24 && !fit.overlap;
     }, { timeout: 8000 }).toBe(true);
-    await page.evaluate((id) => window.__gardani.S.focusFloorSpan(id, 6, 15), block);
+    await page.evaluate((id) => window.__libretto.S.focusFloorSpan(id, 6, 15), block);
     await expect.poll(async () => {
       const fit = await rangeFit(page, block, 6, 15);
       return fit.missing === 0 && fit.belowHeader;
@@ -313,56 +313,57 @@ test('phone 3d: floors 27–36 stay above the bottom panel', async ({ page }, in
 });
 
 test('available apartments show a price and sold apartments do not', async ({ page }) => {
-  await page.goto('/?apt=GD-20-226');
-  await expect(page.locator('#apt-card h2')).toContainText('226', { timeout: 20000 });
-  await expect(page.locator('#apt-card')).toContainText('100.17');
-  await expect(page.locator('#apt-card')).toContainText('156,265');
-  await page.goto('/?apt=GD-05-003');
-  await expect(page.locator('#apt-card h2')).toContainText('3', { timeout: 20000 });
+  await page.goto('/?apt=LB-09-046');
+  await expect(page.locator('#apt-card h2')).toContainText('46', { timeout: 20000 });
+  await expect(page.locator('#apt-card')).toContainText('51.85');
+  await expect(page.locator('#apt-card')).toContainText('250,933');
+  await page.goto('/?apt=LB-02-004');
+  await expect(page.locator('#apt-card h2')).toContainText('4', { timeout: 20000 });
   await expect(page.locator('#apt-card .apt-price')).toHaveCount(0);
 });
 
 test('apartment card shows every drone direction for that floor', async ({ page }) => {
-  await page.goto('/?apt=GD-20-226');
+  await page.goto('/?apt=LB-09-046');
   const view = page.locator('#apt-card .floor-view');
   await expect(view).toBeVisible({ timeout: 50000 });
   await expect(view).toContainText('ამ სართულის ყველა მხარე');
   await expect(view).not.toContainText('უახლოესი კადრი');
   const imgs = view.locator('img');
-  expect(await imgs.count()).toBe(8);
+  expect(await imgs.count()).toBe(2);
   await expect(imgs.first()).toHaveAttribute('loading', 'lazy');
-  const check = await page.evaluate(() => window.__gardani.droneFor('GD', 20));
+  const check = await page.evaluate(() => window.__libretto.droneFor('LB', 9));
   expect(check.nearest).toBe(false);
-  expect(check.photos.length).toBe(8);
+  expect(check.photos.length).toBe(2);
 });
 
 test('apartment card links the official floor and apartment PDFs', async ({ page }) => {
-  await page.goto('/?apt=GD-20-226');
+  await page.goto('/?apt=LB-09-046');
   const floor = page.locator('#apt-card a.plan-pdf[data-kind="floor"]');
   const unit = page.locator('#apt-card a.plan-pdf[data-kind="unit"]');
   await expect(floor).toBeVisible({ timeout: 50000 });
-  await expect(floor).toHaveAttribute('href', /plans\/sales\/floor-20\.pdf/);
-  await expect(unit).toHaveAttribute('href', /plans\/sales\/unit-226\.pdf/);
-  await page.goto('/?apt=GD-17-191');
-  await expect(page.locator('#apt-card h2')).toContainText('191', { timeout: 20000 });
+  await expect(floor).toHaveAttribute('href', /plans\/sales\/floor-09\.pdf/);
+  await expect(unit).toHaveAttribute('href', /plans\/sales\/unit-46\.pdf/);
+  await page.goto('/?apt=LB-02-004');
+  await expect(page.locator('#apt-card h2')).toContainText('4', { timeout: 20000 });
   await expect(page.locator('#apt-card a.plan-pdf[data-kind="floor"]')).toBeVisible();
   await expect(page.locator('#apt-card a.plan-pdf[data-kind="unit"]')).toHaveCount(0);
-  await page.goto('/?apt=GD-32-416');
+  await page.goto('/?apt=LB-03-008');
   await expect(page.locator('#apt-card a.plan-pdf[data-kind="unit"]')).toHaveCount(0);
 });
 
 test('apartment cards have no combined-plan PDF', async ({ page }) => {
-  await page.goto('/?apt=GD-20-226');
-  await expect(page.locator('#apt-card h2')).toContainText('226', { timeout: 20000 });
+  await page.goto('/?apt=LB-09-046');
+  await expect(page.locator('#apt-card h2')).toContainText('46', { timeout: 20000 });
   await expect(page.locator('#apt-card a.plan-pdf[data-kind="floor"]')).toBeVisible();
   await expect(page.locator('#apt-card a.plan-pdf[data-kind="combined"]')).toHaveCount(0);
-  await page.goto('/?apt=GD-05-003');
-  await expect(page.locator('#apt-card h2')).toContainText('3', { timeout: 20000 });
+  await page.goto('/?apt=LB-02-004');
+  await expect(page.locator('#apt-card h2')).toContainText('4', { timeout: 20000 });
   await expect(page.locator('#apt-card a.plan-pdf[data-kind="combined"]')).toHaveCount(0);
 });
 
-test('apartment card shows illustrative interiors for the type', async ({ page }) => {
-  await page.goto('/?apt=GD-20-226');
+// Libretto has no interior photos yet (05_Interior Renders is not imported). Only the Kuula 360 for two bedrooms.
+test.skip('apartment card shows illustrative interiors for the type', async ({ page }) => {
+  await page.goto('/?apt=LB-09-046');
   const view = page.locator('#apt-card .interior-view');
   await expect(view).toBeVisible({ timeout: 50000 });
   await expect(view).toContainText('სამაგალითო');
@@ -371,13 +372,13 @@ test('apartment card shows illustrative interiors for the type', async ({ page }
   const imgs = view.locator('img');
   expect(await imgs.count()).toBeGreaterThan(0);
   await expect(imgs.first()).toHaveAttribute('loading', 'lazy');
-  await page.goto('/?apt=GD-05-003');
+  await page.goto('/?apt=LB-02-004');
   await expect(page.locator('#apt-card .interior-view')).toBeVisible();
   await expect(page.locator('#apt-card .apt-price')).toHaveCount(0);
 });
 
-test('tapping an interior photo opens the lightbox', async ({ page }, info) => {
-  await page.goto('/?apt=GD-20-226');
+test.skip('tapping an interior photo opens the lightbox', async ({ page }, info) => {
+  await page.goto('/?apt=LB-09-046');
   const shot = page.locator('#apt-card .interior-view .floor-shot').first();
   await shot.scrollIntoViewIfNeeded();
   await shot.click();
@@ -410,11 +411,11 @@ test('tapping an interior photo opens the lightbox', async ({ page }, info) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
   if (info.project.name === '390' || info.project.name === '360') {
-    await page.goto('/?lang=en&apt=GD-20-226');
+    await page.goto('/?lang=en&apt=LB-09-046');
     await page.locator('#apt-card .interior-view .floor-shot').first().click();
     await expect(page.locator('#shot-lightbox .shot-lightbox-note')).toContainText('Illustrative');
     await page.keyboard.press('Escape');
-    await page.goto('/?lang=ru&apt=GD-20-226');
+    await page.goto('/?lang=ru&apt=LB-09-046');
     await page.locator('#apt-card .interior-view .floor-shot').first().click();
     await expect(page.locator('#shot-lightbox .shot-lightbox-note')).toContainText('Иллюстрация');
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -423,8 +424,8 @@ test('tapping an interior photo opens the lightbox', async ({ page }, info) => {
 });
 
 test('tapping a floor-view photo opens the lightbox', async ({ page }, info) => {
-  await page.goto('/?apt=GD-20-226');
-  await page.waitForFunction(() => window.__gardani?.S, null, { timeout: 50000 });
+  await page.goto('/?apt=LB-09-046');
+  await page.waitForFunction(() => window.__libretto?.S, null, { timeout: 50000 });
   const row = page.locator('#apt-card .floor-view .floor-view-row');
   const shot = row.locator('.floor-shot').first();
   await shot.scrollIntoViewIfNeeded();
@@ -465,14 +466,14 @@ test('tapping a floor-view photo opens the lightbox', async ({ page }, info) => 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
   if (info.project.name === '390' || info.project.name === '360') {
-    await page.goto('/?lang=en&apt=GD-20-226');
+    await page.goto('/?lang=en&apt=LB-09-046');
     const en = page.locator('#apt-card .floor-view .floor-shot').first();
     await expect(en.locator('span')).toHaveText(/North|East|South|West/, { timeout: 50000 });
     const enCaption = (await en.locator('span').innerText()).trim();
     await en.click();
     await expect(page.locator('#shot-lightbox .shot-lightbox-note')).toHaveText(enCaption);
     await page.keyboard.press('Escape');
-    await page.goto('/?lang=ru&apt=GD-20-226');
+    await page.goto('/?lang=ru&apt=LB-09-046');
     const ru = page.locator('#apt-card .floor-view .floor-shot').first();
     await expect(ru.locator('span')).toHaveText(/Север|Восток|Юг|Запад/, { timeout: 50000 });
     const ruCaption = (await ru.locator('span').innerText()).trim();
@@ -515,8 +516,7 @@ test('a lightbox swipe does not swallow the next tap', async ({ page }) => {
     await box.locator('.shot-lightbox-x').click();
     await expect(box).toBeHidden();
   };
-  await check('/?apt=GD-20-226', '#apt-card .interior-view .floor-shot');
-  await check('/?apt=GD-20-226', '#apt-card .floor-view .floor-shot');
+  await check('/?apt=LB-09-046', '#apt-card .floor-view .floor-shot');
 });
 
 test('768 touch: a lightbox swipe does not block the next tap', async ({ page }, info) => {
@@ -547,8 +547,7 @@ test('768 touch: a lightbox swipe does not block the next tap', async ({ page },
     await box.locator('.shot-lightbox-x').tap();
     await expect(box).toBeHidden();
   };
-  await check('/?apt=GD-20-226', '#apt-card .interior-view .floor-shot');
-  await check('/?apt=GD-20-226', '#apt-card .floor-view .floor-shot');
+  await check('/?apt=LB-09-046', '#apt-card .floor-view .floor-shot');
 });
 
 test('visible text and image alts do not say tower', async ({ page }) => {
@@ -589,27 +588,27 @@ test('english and russian range labels', async ({ page }, info) => {
   await expect(page.locator('#render-frame-label')).toHaveText('Illustrative view');
   await expect(page.locator('#render-img')).toHaveAttribute('alt', 'Illustrative view');
   await page.locator('#block-btn').click();
-  await page.locator('#block-menu button[data-block="GD"]').click();
-  await page.locator('#render-svg [data-floor="35"]').first().waitFor();
-  await clickFloor(page, '35');
-  await expect(page.locator('#floor-range')).toHaveText('Floors 28–37');
+  await page.locator('#block-menu button[data-block="LB"]').click();
+  await page.locator('#render-svg [data-floor="14"]').first().waitFor();
+  await clickFloor(page, '14');
+  await expect(page.locator('#floor-range')).toHaveText('Floors 6–15');
   await page.goto('/?lang=ru&view=render');
   await expect(page.locator('#render-frame-label')).toHaveText('Иллюстративный вид');
   await expect(page.locator('#render-img')).toHaveAttribute('alt', 'Иллюстративный вид');
   await page.locator('#block-btn').click();
-  await page.locator('#block-menu button[data-block="GD"]').click();
-  await page.locator('#render-svg [data-floor="35"]').first().waitFor();
-  await clickFloor(page, '35');
-  await expect(page.locator('#floor-range')).toHaveText('Этажи 28–37');
+  await page.locator('#block-menu button[data-block="LB"]').click();
+  await page.locator('#render-svg [data-floor="14"]').first().waitFor();
+  await clickFloor(page, '14');
+  await expect(page.locator('#floor-range')).toHaveText('Этажи 6–15');
 });
 
-test('phone: Gardani sits beside the burger and the overview starts closed', async ({ page }, info) => {
+test('phone: Libretto sits beside the burger and the overview starts closed', async ({ page }, info) => {
   test.skip(info.project.name === 'desktop', '768 and below');
   await page.goto('/?view=3d');
   await page.locator('#viewport canvas').waitFor();
   const btn = page.locator('#project-panel');
   await expect(btn).toBeVisible();
-  await expect(btn).toHaveText('გარდანი');
+  await expect(btn).toHaveText('ლიბრეტო');
   await expect(btn).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#intro')).toBeHidden();
   const place = await page.evaluate(() => {
@@ -628,7 +627,7 @@ test('phone: Gardani sits beside the burger and the overview starts closed', asy
   expect(place.covered).toBe(false);
   await btn.click();
   await expect(page.locator('#intro')).toBeVisible();
-  await expect(page.locator('#intro h1')).toContainText('გარდანი');
+  await expect(page.locator('#intro h1')).toContainText('ლიბრეტო');
   await expect(btn).toHaveAttribute('aria-expanded', 'true');
   await btn.click();
   await expect(page.locator('#intro')).toBeHidden();
@@ -637,12 +636,12 @@ test('phone: Gardani sits beside the burger and the overview starts closed', asy
   await expect(page.locator('#intro')).toBeHidden();
 });
 
-test('phone: the Gardani button follows the language', async ({ page }, info) => {
+test('phone: the Libretto button follows the language', async ({ page }, info) => {
   test.skip(info.project.name !== '390', 'one phone width');
   await page.goto('/?lang=en&view=3d');
-  await expect(page.locator('#project-panel')).toHaveText('Gardani');
+  await expect(page.locator('#project-panel')).toHaveText('Libretto');
   await page.goto('/?lang=ru&view=3d');
-  await expect(page.locator('#project-panel')).toHaveText('Гардани');
+  await expect(page.locator('#project-panel')).toHaveText('Либретто');
 });
 
 test('the project card closes with X and reopens from the bar', async ({ page }, info) => {
@@ -700,12 +699,12 @@ test('the project card closes with X and reopens from the bar', async ({ page },
   }
 });
 
-test('desktop: the overview stays open and the bar has no Gardani button', async ({ page }, info) => {
+test('desktop: the overview stays open and the bar has no Libretto button', async ({ page }, info) => {
   test.skip(phone(info), 'desktop only');
   await page.goto('/?view=3d');
   await expect(page.locator('#project-panel')).toBeHidden();
   await expect(page.locator('#intro')).toBeVisible();
-  await expect(page.locator('#intro h1')).toContainText('გარდანი');
+  await expect(page.locator('#intro h1')).toContainText('ლიბრეტო');
   await page.locator('#layers-toggle').click();
   await expect(page.locator('#layer-options')).toBeVisible();
 });
@@ -716,7 +715,7 @@ async function expectWhatsApp(locator, text) {
   expect(url.origin + url.pathname).toBe('https://api.whatsapp.com/send');
   expect(url.searchParams.get('phone')).toBe('995577353581');
   expect(url.searchParams.get('text')).toBe(text);
-  expect(text).not.toMatch(/\$|\bGD-\d{2}-/);
+  expect(text).not.toMatch(/\$|\bLB-\d{2}-/);
   expect(href.startsWith('tel:')).toBe(false);
 }
 
@@ -730,8 +729,8 @@ test('phone: the call circle sits above the caption and opens WhatsApp and the o
   test.skip(info.project.name === 'desktop', '768 and below');
   await page.goto('/?view=render');
   await page.locator('#block-btn').click();
-  await page.locator('#block-menu button[data-block="GD"]').click();
-  await page.locator('#render-svg [data-block="GD"][data-floor="6"]').first().waitFor();
+  await page.locator('#block-menu button[data-block="LB"]').click();
+  await page.locator('#render-svg [data-block="LB"][data-floor="6"]').first().waitFor();
   await page.locator('#render-frame-label').waitFor();
   const fab = page.locator('#call-fab-btn');
   await expect(fab).toBeVisible();
@@ -745,7 +744,7 @@ test('phone: the call circle sits above the caption and opens WhatsApp and the o
       const r = el.getBoundingClientRect();
       return circle.left < r.right && circle.right > r.left && circle.top < r.bottom && circle.bottom > r.top;
     };
-    const floors = [...document.querySelectorAll('#render-svg [data-block="GD"][data-floor]')].filter((el) => {
+    const floors = [...document.querySelectorAll('#render-svg [data-block="LB"][data-floor]')].filter((el) => {
       const n = Number(el.dataset.floor);
       return n >= 6 && n <= 10;
     });
@@ -762,7 +761,7 @@ test('phone: the call circle sits above the caption and opens WhatsApp and the o
   expect(place.clearList).toBe(true);
   await fab.click();
   await expect(page.locator('#call-fab-wa')).toBeVisible();
-  await expectWhatsApp(page.locator('#call-fab-wa'), 'გამარჯობა, Gardani 3D ტურიდან გწერთ. [GARDANI-3D]');
+  await expectWhatsApp(page.locator('#call-fab-wa'), 'გამარჯობა, Libretto 3D ტურიდან გწერთ. [LIBRETTO-3D]');
   await expect(page.locator('#call-fab-tel')).toHaveAttribute('href', 'tel:+995322500505');
   await expect(page.locator('#call-fab-tel')).toHaveText('0322 500 505');
   await expect(page.locator('#lead')).toBeHidden();
@@ -774,11 +773,11 @@ test('phone: the call circle sits above the caption and opens WhatsApp and the o
 
 test('render range: floors 7 and 8 are clear of the call circle', async ({ page }, info) => {
   test.skip(!['390', '360'].includes(info.project.name), '390 and 360');
-  for (const block of ['GD']) {
+  for (const block of ['LB']) {
     await openRenderBlock(page, block);
     await clickFloor(page, '6');
-    await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '5');
-    await expect(page.locator('#floor-range')).toHaveAttribute('data-hi', '14');
+    await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '2');
+    await expect(page.locator('#floor-range')).toHaveAttribute('data-hi', '11');
     for (const floor of ['7', '8']) {
       const hit = await page.evaluate(({ block, floor }) => {
         const el = document.querySelector(`#render-svg .floor-paint[data-block="${block}"][data-floor="${floor}"]`)
@@ -786,8 +785,8 @@ test('render range: floors 7 and 8 are clear of the call circle', async ({ page 
         if (!el?.getScreenCTM) return { missing: true };
         const ctm = el.getScreenCTM();
         const pts = [...el.points].map((p) => new DOMPoint(p.x, p.y).matrixTransform(ctm));
-        const x = pts.reduce((s, p) => s + p.x, 0) / pts.length;
-        const y = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+        const x = (pts[0].x + pts[1].x + pts[pts.length - 1].x + pts[pts.length - 2].x) / 4;
+        const y = (pts[0].y + pts[1].y + pts[pts.length - 1].y + pts[pts.length - 2].y) / 4;
         const node = document.elementFromPoint(x, y);
         return {
           missing: false,
@@ -807,19 +806,19 @@ test('render range: floors 7 and 8 are clear of the call circle', async ({ page 
 
 test('render range: the second tap on floor 7 opens that floor', async ({ page }, info) => {
   test.skip(!['390', '360'].includes(info.project.name), '390 and 360');
-  const blocks = ['GD'];
+  const blocks = ['LB'];
   for (const block of blocks) {
     await openRenderBlock(page, block);
     await clickFloor(page, '7');
-    await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '5');
-    await expect(page.locator('#floor-range')).toHaveAttribute('data-hi', '14');
+    await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '2');
+    await expect(page.locator('#floor-range')).toHaveAttribute('data-hi', '11');
     const hit = await page.evaluate((block) => {
       const el = document.querySelector(`#render-svg .floor-paint[data-block="${block}"][data-floor="7"]`)
         || document.querySelector(`#render-svg [data-block="${block}"][data-floor="7"]`);
       const ctm = el.getScreenCTM();
       const pts = [...el.points].map((p) => new DOMPoint(p.x, p.y).matrixTransform(ctm));
-      const x = pts.reduce((s, p) => s + p.x, 0) / pts.length;
-      const y = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+      const x = (pts[0].x + pts[1].x + pts[pts.length - 1].x + pts[pts.length - 2].x) / 4;
+      const y = (pts[0].y + pts[1].y + pts[pts.length - 1].y + pts[pts.length - 2].y) / 4;
       const node = document.elementFromPoint(x, y);
       return {
         x, y,
@@ -831,15 +830,15 @@ test('render range: the second tap on floor 7 opens that floor', async ({ page }
     expect(hit.fab, `${block} call circle`).toBe(false);
     expect(hit.list, `${block} floor list`).toBe(false);
     expect(hit.floor, `${block} floor 7`).toBe('7');
-    if (block === 'GD') {
+    if (block === 'LB') {
       const eight = await page.evaluate(() => {
-        const el = document.querySelector('#render-svg .floor-paint[data-block="GD"][data-floor="8"]')
-          || document.querySelector('#render-svg [data-block="GD"][data-floor="8"]');
+        const el = document.querySelector('#render-svg .floor-paint[data-block="LB"][data-floor="8"]')
+          || document.querySelector('#render-svg [data-block="LB"][data-floor="8"]');
         if (!el) return { missing: true, fab: false, floor: '' };
         const ctm = el.getScreenCTM();
         const pts = [...el.points].map((p) => new DOMPoint(p.x, p.y).matrixTransform(ctm));
-        const x = pts.reduce((s, p) => s + p.x, 0) / pts.length;
-        const y = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+        const x = (pts[0].x + pts[1].x + pts[pts.length - 1].x + pts[pts.length - 2].x) / 4;
+        const y = (pts[0].y + pts[1].y + pts[pts.length - 1].y + pts[pts.length - 2].y) / 4;
         const node = document.elementFromPoint(x, y);
         return { fab: !!node?.closest?.('#call-fab'), floor: node?.closest?.('[data-floor]')?.dataset?.floor || '' };
       });
@@ -852,19 +851,19 @@ test('render range: the second tap on floor 7 opens that floor', async ({ page }
   }
 });
 
-test('360 render: tapping Gardani floor 6 selects that floor', async ({ page }, info) => {
+test('360 render: tapping Libretto floor 6 selects that floor', async ({ page }, info) => {
   test.skip(info.project.name !== '360', '360 only');
-  await openRenderBlock(page, 'GD');
+  await openRenderBlock(page, 'LB');
   await clickFloor(page, '6');
   await expect(page.locator('#call-fab-links')).toBeHidden();
-  await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '5');
-  await expect(page.locator('#floor-range')).toHaveAttribute('data-hi', '14');
+  await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '2');
+  await expect(page.locator('#floor-range')).toHaveAttribute('data-hi', '11');
   await expect(page.locator('#explorer')).toBeHidden();
 });
 
 test('the call circle stays off open cards and panels', async ({ page }, info) => {
   test.skip(info.project.name === 'desktop', '768 and below');
-  await page.goto('/?apt=GD-20-226');
+  await page.goto('/?apt=LB-09-046');
   const callBtn = page.locator('#apt-card .call-btn').first();
   await expect(page.locator('#apt-card h2')).toBeVisible({ timeout: 50000 });
   await callBtn.scrollIntoViewIfNeeded();
@@ -900,16 +899,16 @@ test('the call circle stays off open cards and panels', async ({ page }, info) =
 test('phone 3d: floor 8 in a range is clear of the call circle', async ({ page }, info) => {
   test.skip(!['390', '360'].includes(info.project.name), '390 and 360');
   await page.goto('/?view=3d');
-  await page.waitForFunction(() => window.__gardani?.S?.fitBlock, null, { timeout: 50000 });
+  await page.waitForFunction(() => window.__libretto?.S?.fitBlock, null, { timeout: 50000 });
   await page.locator('#block-btn').click();
-  await page.locator('#block-menu button[data-block="GD"]').click();
+  await page.locator('#block-menu button[data-block="LB"]').click();
   await page.waitForTimeout(1100);
-  await stableScenePoint(page, 'GD', 8);
-  await tapFloor(page, 'GD', 8);
-  await expect(page.locator('#scene-range')).toHaveAttribute('data-lo', '5');
-  await expect(page.locator('#scene-range')).toHaveAttribute('data-hi', '14');
+  await stableScenePoint(page, 'LB', 8);
+  await tapFloor(page, 'LB', 8);
+  await expect(page.locator('#scene-range')).toHaveAttribute('data-lo', '3');
+  await expect(page.locator('#scene-range')).toHaveAttribute('data-hi', '12');
   await expect.poll(async () => page.evaluate(() => {
-    const p = window.__gardani.S.floorScreenPoint('GD', 8);
+    const p = window.__libretto.S.floorScreenPoint('LB', 8);
     if (!p) return '';
     const el = document.elementFromPoint(p.x, p.y);
     if (el?.closest?.('#call-fab')) return 'call';
@@ -942,38 +941,38 @@ test('desktop: the call circle opens the same two links and leaves the overview'
   await expect(page.locator('#call-fab-btn')).toBeVisible();
   await page.locator('#call-fab-btn').click();
   await expect(page.locator('#call-fab-tel')).toHaveAttribute('href', 'tel:+995322500505');
-  await expectWhatsApp(page.locator('#call-fab-wa'), 'გამარჯობა, Gardani 3D ტურიდან გწერთ. [GARDANI-3D]');
+  await expectWhatsApp(page.locator('#call-fab-wa'), 'გამარჯობა, Libretto 3D ტურიდან გწერთ. [LIBRETTO-3D]');
   await expect(page.locator('#intro')).toBeVisible();
   await expect(page.locator('#lead')).toBeHidden();
 });
 
 test('whatsapp text names the apartment and follows the language', async ({ page }) => {
-  await page.goto('/?view=render&apt=GD-20-226');
+  await page.goto('/?view=render&apt=LB-09-046');
   await expect(page.locator('#apt-card h2')).toBeVisible();
   const card = page.locator('#apt-card a[data-via="whatsapp"]');
-  await expectWhatsApp(card, 'გამარჯობა, Gardani 3D ტურიდან გწერთ (ბლოკი GD, სართული 20, ბინა 226). [GARDANI-3D]');
+  await expectWhatsApp(card, 'გამარჯობა, Libretto 3D ტურიდან გწერთ (სართული 9, ბინა 46). [LIBRETTO-3D]');
   await expect(page.locator('#apt-card a[data-via="tel"]')).toHaveAttribute('href', 'tel:+995322500505');
   await page.locator('#apt-card [data-lead]').click();
-  await expectWhatsApp(page.locator('#lead a[data-via="whatsapp"]'), 'გამარჯობა, Gardani 3D ტურიდან გწერთ (ბლოკი GD, სართული 20, ბინა 226). [GARDANI-3D]');
+  await expectWhatsApp(page.locator('#lead a[data-via="whatsapp"]'), 'გამარჯობა, Libretto 3D ტურიდან გწერთ (სართული 9, ბინა 46). [LIBRETTO-3D]');
   await expect(page.locator('#lead a[data-via="tel"]')).toHaveAttribute('href', 'tel:+995322500505');
   await page.locator('#lead [data-close]').click();
   await page.locator('#render-filters-open').evaluate((el) => el.click());
   const render = page.locator('#render-filters a[data-via="whatsapp"]');
   await expect(render).toHaveCount(1);
-  await expectWhatsApp(render, 'გამარჯობა, Gardani 3D ტურიდან გწერთ (ბლოკი GD, სართული 20, ბინა 226). [GARDANI-3D]');
+  await expectWhatsApp(render, 'გამარჯობა, Libretto 3D ტურიდან გწერთ (სართული 9, ბინა 46). [LIBRETTO-3D]');
   await page.locator('#call-fab-btn').click();
-  await expectWhatsApp(page.locator('#call-fab-wa'), 'გამარჯობა, Gardani 3D ტურიდან გწერთ. [GARDANI-3D]');
+  await expectWhatsApp(page.locator('#call-fab-wa'), 'გამარჯობა, Libretto 3D ტურიდან გწერთ. [LIBRETTO-3D]');
 
-  await page.goto('/?lang=en&apt=GD-20-226');
+  await page.goto('/?lang=en&apt=LB-09-046');
   await expect(page.locator('#apt-card h2')).toBeVisible();
-  await expectWhatsApp(page.locator('#apt-card a[data-via="whatsapp"]'), "Hello, I'm writing from the Gardani 3D tour (block GD, floor 20, apt 226). [GARDANI-3D]");
+  await expectWhatsApp(page.locator('#apt-card a[data-via="whatsapp"]'), "Hello, I'm writing from the Libretto 3D tour (block GD, floor 20, apt 226). [LIBRETTO-3D]");
   await page.locator('#lang').click();
-  await expectWhatsApp(page.locator('#apt-card a[data-via="whatsapp"]'), 'გამარჯობა, Gardani 3D ტურიდან გწერთ (ბლოკი GD, სართული 20, ბინა 226). [GARDANI-3D]');
+  await expectWhatsApp(page.locator('#apt-card a[data-via="whatsapp"]'), 'გამარჯობა, Libretto 3D ტურიდან გწერთ (სართული 9, ბინა 46). [LIBRETTO-3D]');
   await expect(page.locator('#apt-card a[data-via="tel"]')).toHaveAttribute('href', 'tel:+995322500505');
 
-  await page.goto('/?lang=ru&apt=GD-20-226');
+  await page.goto('/?lang=ru&apt=LB-09-046');
   await expect(page.locator('#apt-card h2')).toBeVisible();
-  await expectWhatsApp(page.locator('#apt-card a[data-via="whatsapp"]'), 'Здравствуйте, пишу из 3D-тура Gardani (блок GD, этаж 20, кв. 226). [GARDANI-3D]');
+  await expectWhatsApp(page.locator('#apt-card a[data-via="whatsapp"]'), 'Здравствуйте, пишу из 3D-тура Libretto (блок GD, этаж 20, кв. 226). [LIBRETTO-3D]');
   await expect(page.locator('#apt-card a[data-via="tel"]')).toHaveAttribute('href', 'tel:+995322500505');
 });
 
@@ -1034,7 +1033,7 @@ test('about dialog plays the exterior video only after a tap', async ({ page }) 
   await expect(page.locator('#about .exterior-video')).toContainText('Звук включается при воспроизведении.');
 });
 
-test('about dialog shows the Gardani lobby', async ({ page }) => {
+test('about dialog shows the Libretto lobby', async ({ page }) => {
   await page.goto('/?view=3d');
   await page.locator('#about-open').click();
   const view = page.locator('#about .lobby-view');
@@ -1071,31 +1070,28 @@ test('about dialog shows official block facts and leaves out block IV', async ({
   const facts = page.locator('#about .block-facts');
   await expect(facts).toBeVisible();
   await expect(page.locator('#about .eyebrow')).toHaveText('ბიოგრაფი ლივინგ');
-  await expect(facts.locator('[data-facts="GD"]')).toHaveCount(1);
+  await expect(facts.locator('[data-facts="LB"]')).toHaveCount(1);
   await expect(facts.locator('[data-facts="IV"]')).toHaveCount(0);
-  await expect(facts).toContainText('495');
-  await expect(facts).toContainText('135');
-  await expect(facts).toContainText('2,95');
-  await expect(facts).toContainText('სართულზე 15');
+  await expect(facts).toContainText('94 ბინა');
+  await expect(facts).toContainText('56 მ');
+  await expect(facts).toContainText('3,0 მ');
+  await expect(facts).toContainText('ტიპიურ სართულზე 7 ბინა');
   await expect(facts).toContainText('ფასი არ არის');
-  await expect(facts).not.toContainText('პარკინგ');
-  await expect(facts).not.toContainText('245');
-  await expect(facts).toContainText('ოფისი და კომერციული ნაჩვენებია მხოლოდ წარწერად');
-  const map = facts.locator('a[href="https://maps.app.goo.gl/Jhi3RBRzhC81izEPA"]');
+  await expect(facts).toContainText('25 ადგილი');
+  await expect(page.locator('#about')).toContainText('კომერციული და პარკინგი ნაჩვენებია მხოლოდ წარწერად');
+  const map = facts.locator('a[href="https://www.google.com/maps/search/?api=1&query=41.7083441,44.7755257"]');
   await expect(map).toHaveAttribute('target', '_blank');
   await expect(map).toHaveAttribute('rel', /noopener/);
   await page.goto('/?lang=en&view=3d');
   await page.locator('#about-open').click();
-  await expect(page.locator('#about .block-facts')).toContainText('495 apartments');
+  await expect(page.locator('#about .block-facts')).toContainText('94 apartments');
   await expect(page.locator('#about .block-facts')).toContainText('no price');
-  await expect(page.locator('#about .block-facts')).not.toContainText('Parking');
-  await expect(page.locator('#about .block-facts')).toContainText('December 2029');
+  await expect(page.locator('#about .block-facts')).toContainText('Parking');
   await page.goto('/?lang=ru&view=3d');
   await page.locator('#about-open').click();
-  await expect(page.locator('#about .block-facts')).toContainText('495 квартир');
+  await expect(page.locator('#about .block-facts')).toContainText('94 квартиры');
   await expect(page.locator('#about .block-facts')).toContainText('без цены');
-  await expect(page.locator('#about .block-facts')).not.toContainText('Паркинг');
-  await expect(page.locator('#about .block-facts')).toContainText('Декабрь 2029');
+  await expect(page.locator('#about .block-facts')).toContainText('Парковка');
 });
 
 test('english and russian project panels have no call button', async ({ page }, info) => {
@@ -1113,36 +1109,36 @@ test('english and russian project panels have no call button', async ({ page }, 
 });
 
 test('a missing chunk reloads once, then explains', async ({ page }, info) => {
-  await page.goto('/?view=3d&block=GD');
-  await page.waitForFunction(() => window.__gardani?.state, null, { timeout: 50000 });
-  await page.evaluate(() => sessionStorage.removeItem('gardani-chunk-reload'));
+  await page.goto('/?view=3d&block=LB');
+  await page.waitForFunction(() => window.__libretto?.state, null, { timeout: 50000 });
+  await page.evaluate(() => sessionStorage.removeItem('libretto-chunk-reload'));
   const reloaded = page.waitForURL(/view=block/);
   await page.evaluate(() => window.dispatchEvent(new Event('vite:preloadError')));
   await reloaded;
-  await expect(page).toHaveURL(/block=GD/);
-  await page.waitForFunction(() => window.__gardani?.state, null, { timeout: 50000 });
+  await expect(page).toHaveURL(/block=LB/);
+  await page.waitForFunction(() => window.__libretto?.state, null, { timeout: 50000 });
   await page.evaluate(() => {
-    sessionStorage.setItem('gardani-chunk-reload', '1');
+    sessionStorage.setItem('libretto-chunk-reload', '1');
     window.dispatchEvent(new Event('vite:preloadError'));
   });
   const note = page.locator('#chunk-error');
   await expect(note).toBeVisible();
   await expect(note).toContainText('გვერდი ვერ ჩაიტვირთა');
-  await expect(page).toHaveURL(/tower=GD|block=GD/);
+  await expect(page).toHaveURL(/tower=LB|block=LB/);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
   if (info.project.name === '390' || info.project.name === '360') {
     await page.goto('/?lang=en&view=3d');
-    await page.waitForFunction(() => window.__gardani?.state, null, { timeout: 50000 });
+    await page.waitForFunction(() => window.__libretto?.state, null, { timeout: 50000 });
     await page.evaluate(() => {
-      sessionStorage.setItem('gardani-chunk-reload', '1');
+      sessionStorage.setItem('libretto-chunk-reload', '1');
       window.dispatchEvent(new Event('vite:preloadError'));
     });
     await expect(page.locator('#chunk-error')).toContainText('could not load');
     await page.goto('/?lang=ru&view=3d');
-    await page.waitForFunction(() => window.__gardani?.state, null, { timeout: 50000 });
+    await page.waitForFunction(() => window.__libretto?.state, null, { timeout: 50000 });
     await page.evaluate(() => {
-      sessionStorage.setItem('gardani-chunk-reload', '1');
+      sessionStorage.setItem('libretto-chunk-reload', '1');
       window.dispatchEvent(new Event('vite:preloadError'));
     });
     await expect(page.locator('#chunk-error')).toContainText('не загрузилась');

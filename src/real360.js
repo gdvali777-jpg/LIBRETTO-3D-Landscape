@@ -33,7 +33,7 @@ const params = new URLSearchParams(location.search);
 const stats = { fps: 0, view: 1, bytes: 0 };
 let frames = 0;
 setInterval(() => { stats.fps = frames; frames = 0; }, 1000);
-window.__gardaniReal360 = stats;
+window.__librettoReal360 = stats;
 
 const nativeFetch = window.fetch.bind(window);
 window.fetch = async (input, init) => {

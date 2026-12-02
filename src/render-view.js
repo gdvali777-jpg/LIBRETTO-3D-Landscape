@@ -20,7 +20,7 @@ function blockBadge(id, poly, fit, hasData, lift) {
   // the name above the trace, on the slab; the night trace already reaches the roof.
   const cy = Math.max(12, y0 - span * lift);
   const r = fit > 0 ? Math.min(span * 0.09, Math.max(16, 15 / fit)) : 20;
-  const fill = hasData ? '#e27050' : '#1a1120';
+  const fill = hasData ? '#2a9390' : '#1a1120';
   const color = hasData ? '#1a1120' : '#f0ebd4';
   const sw = Math.max(1.2, r * 0.08);
   const font = (r * (id.length > 2 ? 0.62 : id.length > 1 ? 0.78 : 0.92)).toFixed(1);
@@ -125,6 +125,26 @@ function floorEdges(poly, floorMin, floorMax, k = 0.32) {
   return bands;
 }
 
+// A corner view seen from the street: the floor lines slope with the perspective, so
+// horizontal slices miss them. frame.edges[block] gives the facade's vertical edges as
+// [[top], [bottom]] pairs from left to right (left edge, near corner, right edge). Each
+// floor is the band between the same fractions along every edge.
+function edgeBands(edges, floorMin, floorMax, k = 0.32) {
+  const n = floorMax - floorMin + 1;
+  const s = (u) => (Math.abs(k) < 1e-3 ? u : (Math.exp(k * u) - 1) / (Math.exp(k) - 1));
+  const at = ([top, bot], u) => [top[0] + (bot[0] - top[0]) * u, top[1] + (bot[1] - top[1]) * u];
+  const bands = [];
+  for (let f = floorMax; f >= floorMin; f--) {
+    const i = floorMax - f;
+    const u0 = s(i / n);
+    const u1 = s((i + 1) / n);
+    const upper = edges.map((e) => at(e, u0));
+    const lower = edges.map((e) => at(e, u1)).reverse();
+    bands.push({ floor: f, poly: [...upper, ...lower] });
+  }
+  return bands;
+}
+
 export async function createRenderView(opts) {
   const root = document.querySelector('#render-view');
   const stage = document.querySelector('#render-stage');
@@ -151,7 +171,7 @@ export async function createRenderView(opts) {
     return list.length ? list : allFrames.filter((f) => (f.mode || 'day') === 'day' && f.id !== 'view-04' && f.only !== 'narrow');
   };
   let frames = pickFrames();
-  const QUICK_KEY = 'gardani-quick-filter';
+  const QUICK_KEY = 'libretto-quick-filter';
   let quickOpen = true;
   try { quickOpen = sessionStorage.getItem(QUICK_KEY) !== 'closed'; } catch { quickOpen = true; }
   const fade = document.querySelector('#render-fade');
@@ -304,7 +324,9 @@ export async function createRenderView(opts) {
     const frame = frames[index];
     const poly = frame?.blocks?.[selected];
     if (!poly?.length) return null;
-    const slices = floorEdges(poly, cfg.floorMin ?? 6, cfg.floorMax ?? 36, frame.floorK ?? 0.32);
+    const slices = frame.edges?.[selected]
+      ? edgeBands(frame.edges[selected], cfg.floorMin ?? 6, cfg.floorMax ?? 36, frame.floorK ?? 0.32)
+      : floorEdges(poly, cfg.floorMin ?? 6, cfg.floorMax ?? 36, frame.floorK ?? 0.32);
     const topSlice = slices.find((s) => s.floor === (cfg.floorMax ?? 36));
     const botSlice = slices.find((s) => s.floor === (cfg.floorMin ?? 6));
     if (!topSlice || !botSlice) return null;
@@ -585,8 +607,9 @@ export async function createRenderView(opts) {
       if (active && opts.block(id)?.has_data) {
         const box = root.getBoundingClientRect();
         const fit = box.width ? frameBase(frame, box) * viewZoom * (zoom?.scale || 1) : 0;
-        const roof = roofPoly(poly, fit);
-        const slices = roof ? belowRoof(floorEdges(poly, cfg.floorMin, cfg.floorMax, frame.floorK ?? 0.32), roof) : floorEdges(poly, cfg.floorMin, cfg.floorMax, frame.floorK ?? 0.32);
+        const edges = frame.edges?.[id];
+        const roof = edges ? null : roofPoly(poly, fit);
+        const slices = edges ? edgeBands(edges, cfg.floorMin, cfg.floorMax, frame.floorK ?? 0.32) : roof ? belowRoof(floorEdges(poly, cfg.floorMin, cfg.floorMax, frame.floorK ?? 0.32), roof) : floorEdges(poly, cfg.floorMin, cfg.floorMax, frame.floorK ?? 0.32);
         for (const band of slices) {
           const fill0 = bandFill(id, band.floor);
           if (!fill0) continue;
@@ -594,7 +617,7 @@ export async function createRenderView(opts) {
           const tone = free ? 'is-free' : 'is-sold';
           const label = `${opts.towerName(id)} ${opts.t('floor')} ${band.floor}, ${opts.t(free ? 'floorLegendGreen' : 'floorSold')}`;
           const fill = bandFill(id, band.floor);
-          const grown = expandBand(band.poly, fit)?.map(([x, y]) => [x, Math.max(y, roof.yCut)]);
+          const grown = expandBand(band.poly, fit)?.map(([x, y]) => [x, roof ? Math.max(y, roof.yCut) : y]);
           if (!grown) {
             parts.push(`<polygon class="floor-band ${tone}" data-block="${id}" data-floor="${band.floor}" points="${pts(band.poly)}" fill="${fill}" tabindex="-1" role="button" aria-label="${label}"/>`);
           } else {
@@ -627,7 +650,7 @@ export async function createRenderView(opts) {
     if (frames[index] !== frame) return;
     setImage(full);
     readySrc = full;
-    img.alt = frame.label?.[opts.lang()] || 'Gardani';
+    img.alt = frame.label?.[opts.lang()] || 'Libretto';
   }
 
   function selectBlock(id, { toggle = true, notify = false, soon = true } = {}) {

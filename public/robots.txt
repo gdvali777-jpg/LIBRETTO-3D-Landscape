@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gardani.biograpi.ge/sitemap.xml
+Sitemap: https://libretto.biograpi.ge/sitemap.xml

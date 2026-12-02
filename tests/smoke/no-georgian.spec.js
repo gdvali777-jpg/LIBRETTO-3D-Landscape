@@ -9,8 +9,8 @@ test('english and russian copy has no Georgian letters', async ({ page }) => {
 
   for (const lang of ['en', 'ru']) {
     await page.goto(`/?view=3d&lang=${lang}`);
-    await page.waitForFunction(() => window.__gardani);
-    await page.locator('#labels .poi.bus .poi-name').waitFor({ state: 'attached' });
+    await page.waitForFunction(() => window.__libretto);
+    await page.locator('#labels .poi.school .poi-name').waitFor({ state: 'attached' });
     const labels = await page.locator('#labels .poi-name').allTextContents();
     expect(labels.join('\n')).not.toMatch(GEORGIAN);
     await page.locator('#places-btn').click();
@@ -20,17 +20,17 @@ test('english and russian copy has no Georgian letters', async ({ page }) => {
     expect(list).not.toMatch(GEORGIAN);
 
     await page.goto(`/?view=render&lang=${lang}`);
-    await page.waitForFunction(() => window.__gardani);
+    await page.waitForFunction(() => window.__libretto);
     await expect(page.locator('.view-label')).not.toHaveText(GEORGIAN);
     await page.locator('#places-btn').click();
     // The place chips sit over the category row on a narrow screen, so click the control directly.
     await page.locator('#places-cats button[data-cat="all"]').evaluate((el) => el.click());
-    await page.waitForFunction(() => document.querySelectorAll('#render-places .pc-name').length >= 9);
+    await page.waitForFunction(() => document.querySelectorAll('#render-places .pc-name').length >= 8);
     const chips = await page.locator('#render-places .pc-name').allTextContents();
     expect(chips.join('\n')).not.toMatch(GEORGIAN);
     if (lang === 'ru') {
-      expect(labels.join('\n')).toContain('Шенгелия');
-      expect(chips.join('\n')).toContain('Шенгелия');
+      expect(labels.join('\n')).toContain('Круглый сад');
+      expect(chips.join('\n')).toContain('Круглый сад');
     }
   }
 });

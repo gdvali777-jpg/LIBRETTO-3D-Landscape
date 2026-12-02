@@ -2,29 +2,29 @@
 <html lang="ka">
 <head>
   <meta charset="UTF-8" />
-  <meta name="gardani-commit" content="%VITE_COMMIT%" />
+  <meta name="libretto-commit" content="%VITE_COMMIT%" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#1a1120" />
-  <meta name="description" content="გარდანი — ბიოგრაფი ლივინგის საცხოვრებელი კორპუსი გლდანში, ალექსი გობრონიძის ქ. N6. 37 სართული, 495 ბინა." />
-  <meta property="og:title" content="გარდანი · Gardani by Biograpi" />
-  <meta property="og:description" content="გარდანი — ბიოგრაფი ლივინგის საცხოვრებელი კორპუსი გლდანში, ალექსი გობრონიძის ქ. N6. 37 სართული, 495 ბინა." />
+  <meta name="description" content="ლიბრეტო — ბიოგრაფი ლივინგის საცხოვრებელი პროექტი ვაკეში, ზ. ფალიაშვილის ქ. N11. 15 სართული, 94 ბინა." />
+  <meta property="og:title" content="ლიბრეტო · Libretto by Biograpi" />
+  <meta property="og:description" content="ლიბრეტო — ბიოგრაფი ლივინგის საცხოვრებელი პროექტი ვაკეში, ზ. ფალიაშვილის ქ. N11. 15 სართული, 94 ბინა." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="ka_GE" />
-  <link rel="canonical" href="https://gardani.biograpi.ge/" />
-  <meta property="og:url" content="https://gardani.biograpi.ge/" />
-  <meta property="og:image" content="https://gardani.biograpi.ge/renders/hero.webp" />
+  <link rel="canonical" href="https://libretto.biograpi.ge/" />
+  <meta property="og:url" content="https://libretto.biograpi.ge/" />
+  <meta property="og:image" content="https://libretto.biograpi.ge/renders/hero.webp" />
   <meta property="og:image:width" content="1920" />
   <meta property="og:image:height" content="1080" />
-  <meta property="og:image:alt" content="გარდანი" />
+  <meta property="og:image:alt" content="ლიბრეტო" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>გარდანი · Gardani by Biograpi — 3D</title>
+  <title>ლიბრეტო · Libretto by Biograpi — 3D</title>
   <link rel="icon" href="./brand/favicon.svg" type="image/svg+xml" />
   <link rel="preload" href="./fonts/ping-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/effra-400.woff2" as="font" type="font/woff2" crossorigin />
   <script>
     (function () {
       try {
-        if (matchMedia('(max-width: 768px)').matches && sessionStorage.getItem('gardani-overview') !== 'open')
+        if (matchMedia('(max-width: 768px)').matches && sessionStorage.getItem('libretto-overview') !== 'open')
           document.documentElement.classList.add('overview-shut');
       } catch (e) {}
       var q = location.search;
@@ -32,7 +32,7 @@
       var ru = /(?:^|[?&])lang=ru(?:&|$)/.test(q);
       if (!en && !ru && !/(?:^|[?&])lang=ka(?:&|$)/.test(q)) {
         try {
-          var saved = localStorage.getItem('gardani-lang');
+          var saved = localStorage.getItem('libretto-lang');
           en = saved === 'en';
           ru = saved === 'ru';
         } catch (e) { en = false; ru = false; }
@@ -65,7 +65,7 @@
   <div id="viewport" role="region" tabindex="0" aria-label="3D ხედი. გადაათრიე დასატრიალებლად, ორი თითით ან სქროლით — მასშტაბი."></div>
   <div id="isometry-view" hidden>
     <div class="iso-stage">
-      <img src="./renders/gardani-facade.webp" alt="" width="1980" height="1825" />
+      <img src="./renders/libretto-facade.webp" alt="" width="1980" height="1709" />
       <svg id="iso-svg" viewBox="0 0 1984.66 1823.75" aria-hidden="false"></svg>
     </div>
     <div id="iso-tip" class="iso-tip" hidden></div>
@@ -107,9 +107,9 @@
       var img = document.getElementById('render-img');
       view.hidden = false;
       img.src = './renders/hero.webp';
-      img.width = 1920;
-      img.height = 1080;
-      img.alt = 'Gardani';
+      img.width = 1600;
+      img.height = 2000;
+      img.alt = 'Libretto';
       view.style.background = 'url("' + img.src + '") center / contain no-repeat #9a887c';
       var blur = document.getElementById('render-blur');
       if (blur) blur.src = img.src;
@@ -122,7 +122,7 @@
   <div id="labels"></div>
 
   <header class="header">
-    <a class="brand" href="https://biograpi.ge/ka/gardani" target="_blank" rel="noopener"><img class="logo" src="./brand/logo-en.svg" alt="GARDANI BY BIOGRAPI" width="1769" height="423"></a>
+    <a class="brand" href="https://biograpi.ge/ka/libretto" target="_blank" rel="noopener"><img class="logo" src="./brand/logo-en.webp" alt="LIBRETTO BY BIOGRAPI" width="1445" height="322"></a>
     <nav class="header-nav" aria-label="ნავიგაცია">
       <a id="back-list" class="back-list" href="https://biograpi.ge/ka/hi1/apartments?view=grid">← ბინების სია</a>
       <div id="block-picker" class="block-picker">
@@ -162,8 +162,8 @@
       <button id="about-open" class="chip icon-i" type="button" aria-label="პროექტის შესახებ">i</button>
       <button id="lang" class="chip lang" aria-label="EN, ინგლისურზე გადართვა"></button>
       <div id="map-share">
-        <a id="map-open" class="map-share-btn" href="https://maps.app.goo.gl/Jhi3RBRzhC81izEPA" target="_blank" rel="noopener" aria-label="Google Maps"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#e27050"/><path fill="#1a1120" d="M20 8.2c-4.3 0-7.7 3.3-7.7 7.5 0 5.6 7.7 16.1 7.7 16.1s7.7-10.5 7.7-16.1c0-4.2-3.4-7.5-7.7-7.5zm0 10.1a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4z"/></svg></a>
-        <button id="map-share-btn" class="map-share-btn" type="button" aria-label="გაზიარება"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#e27050"/><path fill="#1a1120" d="M21.5 11h7v7h-2.2v-3.2l-8.2 8.2-1.6-1.6 8.2-8.2H21.5V11zM13.5 15H19v2.2h-4.3v8.6h8.6V21H25.5v5.8a1.2 1.2 0 0 1-1.2 1.2h-10.8a1.2 1.2 0 0 1-1.2-1.2V16.2a1.2 1.2 0 0 1 1.2-1.2z"/></svg></button>
+        <a id="map-open" class="map-share-btn" href="https://www.google.com/maps/search/?api=1&amp;query=41.7083441,44.7755257" target="_blank" rel="noopener" aria-label="Google Maps"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#2a9390"/><path fill="#1a1120" d="M20 8.2c-4.3 0-7.7 3.3-7.7 7.5 0 5.6 7.7 16.1 7.7 16.1s7.7-10.5 7.7-16.1c0-4.2-3.4-7.5-7.7-7.5zm0 10.1a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4z"/></svg></a>
+        <button id="map-share-btn" class="map-share-btn" type="button" aria-label="გაზიარება"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#2a9390"/><path fill="#1a1120" d="M21.5 11h7v7h-2.2v-3.2l-8.2 8.2-1.6-1.6 8.2-8.2H21.5V11zM13.5 15H19v2.2h-4.3v8.6h8.6V21H25.5v5.8a1.2 1.2 0 0 1-1.2 1.2h-10.8a1.2 1.2 0 0 1-1.2-1.2V16.2a1.2 1.2 0 0 1 1.2-1.2z"/></svg></button>
       </div>
     </div>
   </header>
@@ -181,7 +181,7 @@
       <button type="button" id="intro-close" class="x" aria-label="დახურვა">×</button>
     </div>
     <div class="intro-keep">
-      <h1><span data-i18n="title">გარდანი</span> <em data-i18n="titleSub">გლდანი</em></h1>
+      <h1><span data-i18n="title">ლიბრეტო</span> <em data-i18n="titleSub">ვაკე</em></h1>
       <p id="intro-avail" class="intro-avail"></p>
       <div class="intro-actions">
         <button id="start" class="primary" data-i18n="explore">აირჩიე ბინა</button>
@@ -189,33 +189,33 @@
       </div>
     </div>
     <div class="intro-more">
-    <p class="eyebrow" data-i18n="address">ალექსი გობრონიძის ქ. N6, გლდანი, თბილისი</p>
-    <p class="intro-copy" data-i18n="introCopy">ბიოგრაფი ლივინგის საცხოვრებელი კორპუსი გლდანში. ახმეტელის თეატრის მეტრო 7 წუთი.</p>
+    <p class="eyebrow" data-i18n="address">ზ. ფალიაშვილის ქ. N11, ვაკე, თბილისი</p>
+    <p class="intro-copy" data-i18n="introCopy">ბიოგრაფი ლივინგის მულტიფუნქციური საცხოვრებელი პროექტი ვაკეში, რომელიც აერთიანებს საცხოვრებელ, კომერციულ და საპარკინგე სივრცეებს.</p>
     <div class="stats">
-      <div><strong>495</strong><small data-i18n="statTowers"></small></div>
-      <div><strong>37</strong><small data-i18n="statFloors"></small></div>
-      <div><strong>135</strong><small data-i18n="statMall"></small></div>
-      <div><strong>15</strong><small data-i18n="statGreen"></small></div>
+      <div><strong>94</strong><small data-i18n="statTowers"></small></div>
+      <div><strong>15</strong><small data-i18n="statFloors"></small></div>
+      <div><strong>56</strong><small data-i18n="statMall"></small></div>
+      <div><strong>7</strong><small data-i18n="statGreen"></small></div>
     </div>
-    <p class="stat-src"><a id="stat-src" href="https://biograpi.ge/ka/gardani" target="_blank" rel="noopener"><span data-i18n="statSrc"></span></a></p>
+    <p class="stat-src"><a id="stat-src" href="https://biograpi.ge/ka/libretto" target="_blank" rel="noopener"><span data-i18n="statSrc"></span></a></p>
     <button type="button" id="intro-about" class="text-link" data-i18n="aboutRenders"></button>
     </div>
   </section>
   <script>
     if (document.documentElement.lang === 'en') {
       var enText = {
-        title: 'Gardani',
-        titleSub: 'Gldani',
+        title: 'Libretto',
+        titleSub: 'Vake',
         explore: 'Find an apartment',
         tour: '360° View',
-        address: 'Aleksi Gobronidze Str. N6, Gldani, Tbilisi',
-        introCopy: 'A Biograpi Living residential building in Gldani. Akhmeteli Theatre metro is 7 minutes away.',
+        address: 'Z. Paliashvili Str. N11, Vake, Tbilisi',
+        introCopy: 'A multifunctional Biograpi Living residential project in Vake that brings together residential, commercial and parking space.',
         statTowers: 'Apartments',
         statFloors: 'Floors',
         statMall: 'm height',
         statGreen: 'apartments per floor',
         aboutRenders: 'About the project and renders',
-        statSrc: 'Source: info card and brochure'
+        statSrc: 'Source: info card'
       };
       Object.keys(enText).forEach(function (key) {
         document.querySelectorAll('[data-i18n="' + key + '"]').forEach(function (el) {
@@ -240,7 +240,7 @@
 
   <aside class="layers panel" id="layers">
     <button id="layers-toggle" class="panel-heading" aria-expanded="false" aria-controls="layer-options" aria-label="რუკის ფენები"><span class="layers-ico" aria-hidden="true"></span><span data-i18n="layers"></span></button>
-    <button type="button" id="project-panel" class="panel-heading" aria-expanded="false" aria-controls="intro"><span data-i18n="title">გარდანი</span></button>
+    <button type="button" id="project-panel" class="panel-heading" aria-expanded="false" aria-controls="intro"><span data-i18n="title">ლიბრეტო</span></button>
     <div id="layer-options" hidden>
       <label><input type="checkbox" data-layer="buildings" checked /> <span data-i18n="lBuildings"></span></label>
       <label><input type="checkbox" data-layer="vegetation" checked /> <span data-i18n="lTrees"></span></label>
@@ -269,7 +269,7 @@
   </div>
 
   <div id="hint" class="hint" hidden><p></p><button id="hint-ok" class="hint-x" type="button" aria-label="დახურვა">×</button></div>
-  <div id="loading" class="mini" role="status"><img class="logo" src="./brand/logo-en.svg" alt="GARDANI BY BIOGRAPI"><p data-i18n="loading"></p><div class="bar"><i></i></div></div>
+  <div id="loading" class="mini" role="status"><img class="logo" src="./brand/logo-en.webp" alt="LIBRETTO BY BIOGRAPI"><p data-i18n="loading"></p><div class="bar"><i></i></div></div>
   <div id="announce" class="sr-only" aria-live="polite"></div>
 
   <dialog id="about"></dialog>

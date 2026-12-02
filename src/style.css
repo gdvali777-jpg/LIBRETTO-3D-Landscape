@@ -1,5 +1,5 @@
 /* =====================================================================
-   Gardani 3D — stylesheet
+   Libretto 3D — stylesheet
    1. Fonts           5. Layout zones (header, stage panels, bottom bar)
    2. Tokens          6. Components (explorer, sheets, labels, menus, dialogs)
    3. Base            7. Render view
@@ -21,14 +21,14 @@
 /* ---------- 2. Tokens ---------- */
 :root {
   /* Brand */
-  --primary: #e27050; --primary-d: #1a1120; --secondary: #a6c0c0; --navy: #1a1120; --cream: #f0ebd4; --paper: #f0ebd4;
+  --primary: #2a9390; --primary-d: #1a1120; --secondary: #cf9b42; --navy: #1a1120; --cream: #f0ebd4; --paper: #f0ebd4;
   /* Status. Free stays green so it is not the brick primary. */
   --available: #2f7d4a; --reserved: #e2a54b; --sold: #b5524a; --queue: #4f6fa8; --nfs: #9a9a9a;
   /* Soft black on warm white is allowed at body size. Brick is a fill, not small text. */
   --text: #1a1120; --text-muted: #3a3142; --text-subtle: #1a1120;
   --surface: rgba(240, 235, 212, .96); --surface-strong: #fff; --surface-inverse: rgba(26, 17, 32, .9);
   --border: rgba(26, 17, 32, .14); --border-strong: rgba(26, 17, 32, .32);
-  --focus: #e27050;
+  --focus: #2a9390;
   /* Legacy aliases used by component markup */
   --ink: var(--text); --muted: var(--text-muted); --small: var(--text-subtle); --line: var(--border);
   /* Spacing (4px grid) */
@@ -89,7 +89,7 @@ button { cursor: pointer; }
 #iso-pois { position: absolute; z-index: 4; top: calc(var(--top-stage) + 52px); right: 12px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
 #iso-pois[hidden] { display: none !important; }
 #iso-pois button { pointer-events: auto; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(26, 17, 32, .18); }
-#iso-pois button.is-on { box-shadow: 0 0 0 2px #e27050, 0 2px 8px rgba(26, 17, 32, .18); }
+#iso-pois button.is-on { box-shadow: 0 0 0 2px #2a9390, 0 2px 8px rgba(26, 17, 32, .18); }
 #iso-pois .poi-ico, #iso-pois .poi-ico svg { width: 40px; height: 40px; display: block; }
 .poi-pop { position: absolute; z-index: var(--z-popover); width: max-content; max-width: min(240px, calc(100vw - 24px)); margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff; color: var(--text); box-shadow: 0 8px 24px rgba(26, 17, 32, .18); pointer-events: auto; }
 .poi-pop p { margin: 0; }
@@ -439,7 +439,7 @@ a.floor-shot, button.floor-shot { display: block; color: inherit; text-decoratio
 .label.tour-pin .tour-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--navy); flex: none; }
 .label.tour-pin[data-view="1"] .tour-dot { background: #b5524a; }
 .label.tour-pin[data-view="2"] .tour-dot { background: #5b4b8a; }
-.label.tour-pin[data-view="3"] .tour-dot { background: #a6c0c0; }
+.label.tour-pin[data-view="3"] .tour-dot { background: #cf9b42; }
 .label.tour-pin .tour-short { display: none; }
 .label.tour-pin.is-compact .tour-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .label.tour-pin.is-compact .tour-short { display: inline; font-size: 11px; font-weight: 700; }

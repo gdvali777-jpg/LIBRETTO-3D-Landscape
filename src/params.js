@@ -31,5 +31,5 @@ export function validView(value) {
 
 export function validAptId(value) {
   const id = String(value || '').trim();
-  return /^GD-\d{2}-\d{3}$/.test(id) ? id : null;
+  return new RegExp(`^${PROJECT.block.id}-\\d{2}-\\d{3}$`).test(id) ? id : null;
 }

@@ -10,3 +10,5 @@ __pycache__/
 *.py[cod]
 test-results/
 playwright-report/
+test-results/
+playwright-report/

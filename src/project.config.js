@@ -1,51 +1,50 @@
-// Gardani by Biograpi Living. Measurements and wording for the site live in this file.
-// Heights and counts are from the info card, the SA sheet and the sales brochure.
-// Office and commercial space are labels only: there is no unit inventory for them.
+// Libretto by Biograpi Living. Measurements and wording for the site live in this file.
+// Counts and heights are from the info card (14_Info-Card) and the SA sheet (13_SA EXL).
+// The ground floor is commercial (label only). There is no unit inventory for it.
 
 export const PROJECT = {
-  id: 'gardani',
-  commitMeta: 'gardani-commit',
+  id: 'libretto',
+  commitMeta: 'libretto-commit',
   storage: {
-    lang: 'gardani-lang',
-    overview: 'gardani-overview',
-    chunk: 'gardani-chunk-reload',
+    lang: 'libretto-lang',
+    overview: 'libretto-overview',
+    chunk: 'libretto-chunk-reload',
   },
-  siteUrl: 'https://gardani.biograpi.ge/',
-  name: { ka: 'გარდანი', en: 'Gardani', ru: 'Гардани' },
+  siteUrl: 'https://libretto.biograpi.ge/',
+  name: { ka: 'ლიბრეტო', en: 'Libretto', ru: 'Либретто' },
   brandLine: { ka: 'ბიოგრაფი ლივინგ', en: 'Biograpi Living', ru: 'Биографи Ливинг' },
   // One residential building. The id is the site block code.
-  block: { id: 'GD' },
+  block: { id: 'LB' },
   geometry: {
-    aboveGround: 37,
+    aboveGround: 15,
     belowGround: 2,
-    structuralHeightM: 135,
-    residentialFrom: 5,
-    residentialTo: 37,
-    apartmentsPerFloor: 15,
-    floorToFloorM: 3.3,
-    floor5ElevationM: 12.55,
-    floor4ElevationM: 9.25,
-    ceilingM: 2.95,
-    // Podium top is the floor-5 slab. Commercial and office sit in that base as labels only.
-    podiumTopM: 12.55,
+    structuralHeightM: 56,
+    residentialFrom: 2,
+    residentialTo: 15,
+    apartmentsPerFloor: 7,
+    // Floor levels follow the drone shots (11_Drone View by Floor to Floor): floor 2 at
+    // 5.00 m, then 3.40 m a floor up to floor 15 at 49.20 m, roof 53.70 m. Ceiling 3.0 m (info card).
+    floorToFloorM: 3.4,
+    firstResidentialElevationM: 5.0,
+    ceilingM: 3.0,
+    podiumTopM: 5.0,
   },
   podium: {
-    commercialM2: 2758,
-    commercial: 'semi-ground',
-    officeFloor: 4,
-    officeM2: 1115,
+    commercialM2: 605.1,
+    commercial: 'ground',
   },
-  // Layout plate L13. Every other residential floor uses plate L5.
-  l13Floors: [13, 14, 25, 26, 36, 37],
+  // Floor plates from the sales floor PDFs.
+  plates: { T1: [2], T2: [5, 9, 11, 13, 15], T3: [8, 10, 12, 14], T4: [3, 7], T5: [4, 6] },
   map: {
-    lat: 41.78911,
-    lng: 44.81861,
-    google: 'https://maps.app.goo.gl/Jhi3RBRzhC81izEPA',
+    lat: 41.7083441,
+    lng: 44.7755257,
+    // The info card link points to a station in Gldani, so the site uses a search for the address.
+    google: 'https://www.google.com/maps/search/?api=1&query=41.7083441,44.7755257',
   },
   address: {
-    ka: 'ალექსი გობრონიძის ქ. N6, გლდანი, თბილისი',
-    en: 'Aleksi Gobronidze Str. N6, Gldani, Tbilisi',
-    ru: 'ул. Алекси Гобронидзе N6, Глдани, Тбилиси',
+    ka: 'ზაქარია ფალიაშვილის ქ. N11, ვაკე, თბილისი',
+    en: 'Zakaria Paliashvili Str. N11, Vake, Tbilisi',
+    ru: 'ул. Закария Палиашвили N11, Ваке, Тбилиси',
   },
   contact: {
     phone: '0322 500 505',
@@ -60,9 +59,9 @@ export const PROJECT = {
 export function floorElevation(floor) {
   const g = PROJECT.geometry;
   if (floor >= g.residentialFrom && floor <= g.residentialTo) {
-    return Math.round((g.floor5ElevationM + (floor - g.residentialFrom) * g.floorToFloorM) * 100) / 100;
+    return Math.round((g.firstResidentialElevationM + (floor - g.residentialFrom) * g.floorToFloorM) * 100) / 100;
   }
-  if (floor === 4) return g.floor4ElevationM;
+  if (floor === 1) return 0;
   return null;
 }
 
@@ -74,6 +73,7 @@ export function floorTop(floor) {
   return Math.round((base + g.ceilingM) * 100) / 100;
 }
 
-export function isL13(floor) {
-  return PROJECT.l13Floors.includes(Number(floor));
+export function plateOf(floor) {
+  const f = Number(floor);
+  return Object.keys(PROJECT.plates).find((k) => PROJECT.plates[k].includes(f)) || null;
 }

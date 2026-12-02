@@ -70,27 +70,27 @@ window.addEventListener('unhandledrejection', (event) => {
   recoverChunk();
 });
 
-// Points of interest near Gardani. Local metres are x east, z south of PROJECT.map.
+// Points of interest near Libretto. Local metres are x east, z south of PROJECT.map.
 // Names, OSM ids, and the walking-time method are in docs/POI-SOURCES.md.
 const POI_ICON = {
-  metro: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#e27050"/><path fill="#1a1120" d="M8 20V8h2.4l3.6 6.2L17.6 8H20v12h-2.1v-7.2L14.6 20h-1.2l-3.3-7.2V20H8z"/></svg>',
-  school: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#e27050"/><path fill="#1a1120" d="M14 7 6 11l8 4 8-4-8-4zm-6 6.2V18c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.8l-6 3-6-3z"/></svg>',
-  kinder: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#e27050"/><circle cx="14" cy="11" r="3" fill="#1a1120"/><path fill="#1a1120" d="M8.5 20c.6-2.6 2.8-4 5.5-4s4.9 1.4 5.5 4H8.5z"/></svg>',
-  health: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#e27050"/><path fill="#1a1120" d="M12 8h4v4h4v4h-4v4h-4v-4H8v-4h4V8z"/></svg>',
-  bus: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#e27050"/><path fill="#1a1120" d="M9 9h10a2 2 0 0 1 2 2v7h-1.2a1.8 1.8 0 0 1-3.6 0h-4.4a1.8 1.8 0 0 1-3.6 0H7v-7a2 2 0 0 1 2-2zm1.2 2.2V14h7.6v-2.8H10.2zm8.8 0V14H19v-2.8h-.0z"/></svg>',
-  shop: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#e27050"/><path fill="#1a1120" d="M9 11h10l-1 8H10l-1-8zm2.2-2.2a2.8 2.8 0 0 1 5.6 0V11h-2V8.8a.8.8 0 0 0-1.6 0V11h-2V8.8z"/></svg>',
-  bank: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#e27050"/><path fill="#1a1120" d="M14 7 7 11v1.4h14V11L14 7zm-5.2 4.2V18H11v-6.8H8.8zm4.1 0V18h2.2v-6.8h-2.2zm4.2 0V18H19v-6.8h-2zm-9 7.2h12.2V20H8.1v-1.6z"/></svg>',
+  metro: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#2a9390"/><path fill="#1a1120" d="M8 20V8h2.4l3.6 6.2L17.6 8H20v12h-2.1v-7.2L14.6 20h-1.2l-3.3-7.2V20H8z"/></svg>',
+  school: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#2a9390"/><path fill="#1a1120" d="M14 7 6 11l8 4 8-4-8-4zm-6 6.2V18c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.8l-6 3-6-3z"/></svg>',
+  kinder: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#2a9390"/><circle cx="14" cy="11" r="3" fill="#1a1120"/><path fill="#1a1120" d="M8.5 20c.6-2.6 2.8-4 5.5-4s4.9 1.4 5.5 4H8.5z"/></svg>',
+  health: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#2a9390"/><path fill="#1a1120" d="M12 8h4v4h4v4h-4v4h-4v-4H8v-4h4V8z"/></svg>',
+  bus: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#2a9390"/><path fill="#1a1120" d="M9 9h10a2 2 0 0 1 2 2v7h-1.2a1.8 1.8 0 0 1-3.6 0h-4.4a1.8 1.8 0 0 1-3.6 0H7v-7a2 2 0 0 1 2-2zm1.2 2.2V14h7.6v-2.8H10.2zm8.8 0V14H19v-2.8h-.0z"/></svg>',
+  shop: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#2a9390"/><path fill="#1a1120" d="M9 11h10l-1 8H10l-1-8zm2.2-2.2a2.8 2.8 0 0 1 5.6 0V11h-2V8.8a.8.8 0 0 0-1.6 0V11h-2V8.8z"/></svg>',
+  park: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#2a9390"/><path fill="#1a1120" d="M14 6c-3 0-5 2.4-5 5.2 0 2.5 1.8 4.4 4 4.8V21h2v-5c2.2-.4 4-2.3 4-4.8C19 8.4 17 6 14 6z"/></svg>',
+  bank: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#2a9390"/><path fill="#1a1120" d="M14 7 7 11v1.4h14V11L14 7zm-5.2 4.2V18H11v-6.8H8.8zm4.1 0V18h2.2v-6.8h-2.2zm4.2 0V18H19v-6.8h-2zm-9 7.2h12.2V20H8.1v-1.6z"/></svg>',
 };
 const POIS = [
-  { id: 'fresco', cat: 'shop', icon: 'S', x: 51, z: 95, ka: 'ფრესკო', en: 'Fresco', ru: 'Фреско', short: { ka: 'ფრესკო', en: 'Fresco', ru: 'Фреско' }, m: 108, src: 'osm' },
-  { id: 'credo', cat: 'bank', icon: '₾', x: -27, z: -145, ka: 'კრედო ბანკი', en: 'Credo Bank', ru: 'Кредо Банк', short: { ka: 'კრედო', en: 'Credo', ru: 'Кредо' }, m: 148, src: 'osm' },
-  { id: 'dada', cat: 'health', icon: '+', x: 110, z: 175, ka: 'კლინიკა „დადა“', en: 'Dada', ru: 'Dada', short: { ka: 'დადა', en: 'Dada', ru: 'Dada' }, m: 207, src: 'osm' },
-  { id: 'kinder', cat: 'kinder', icon: 'K', x: 156, z: 213, ka: 'ბაგა ბაღი „ია“', en: 'Kindergarten “Ia”', ru: 'Детский сад «Иа»', short: { ka: 'ბაღი „ია“', en: 'Kinder. “Ia”', ru: 'Сад «Иа»' }, m: 265, src: 'osm' },
-  { id: 'bus', cat: 'bus', icon: 'B', x: 15, z: 107, ka: 'ავტობუსის გაჩერება „რამაზ შენგელიას ქუჩა“', en: 'Bus stop “Ramaz Shengelia Street”', ru: 'Остановка «ул. Рамаза Шенгелия»', short: { ka: 'შენგელიას ქ.', en: 'Shengelia St', ru: 'Шенгелия' }, m: 108, src: 'osm' },
-  { id: 'mall', cat: 'shop', icon: 'S', x: -360, z: -75, ka: 'სითი მოლი გლდანი', en: 'City Mall Gldani', ru: 'City Mall Gldani', short: { ka: 'გლდანი მოლი', en: 'Gldani Mall', ru: 'City Mall' }, m: 368, src: 'osm' },
-  { id: 'metro', cat: 'metro', icon: 'M', x: -331, z: -251, ka: 'მეტროსადგური „ახმეტელის თეატრი“', en: 'Akhmeteli Theatre metro station', ru: 'Станция метро «Ахметелис театри»', short: { ka: 'ახმეტელის თეატრი', en: 'Akhmeteli Theatre', ru: 'Ахметелис театри' }, m: 415, src: 'osm' },
-  { id: 'school', cat: 'school', icon: '79', x: 416, z: -223, ka: '№79 საჯარო სკოლა', en: 'Public School #79', ru: 'Публичная школа №79', short: { ka: 'სკოლა №79', en: 'School #79', ru: 'Школа №79' }, m: 473, src: 'osm' },
-  { id: 'liberty', cat: 'bank', icon: '₾', x: -135, z: -181, ka: 'ლიბერთი', en: 'Liberty', ru: 'Либерти', short: { ka: 'ლიბერთი', en: 'Liberty', ru: 'Либерти' }, m: 225, src: 'osm' },
+  { id: 'tsu', cat: 'school', icon: 'U', x: 61, z: -80, ka: 'თსუ, IV კორპუსი', en: 'TSU, Building 4', ru: 'ТГУ, корпус 4', short: { ka: 'თსუ IV', en: 'TSU 4', ru: 'ТГУ 4' }, m: 101, src: 'osm' },
+  { id: 'garden', cat: 'park', icon: 'P', x: -50, z: 117, ka: 'მრგვალი ბაღი', en: 'Round Garden', ru: 'Круглый сад', short: { ka: 'მრგვალი ბაღი', en: 'Round Garden', ru: 'Круглый сад' }, m: 127, src: 'osm' },
+  { id: 'kinder', cat: 'kinder', icon: 'K', x: 62, z: 193, ka: 'საბავშვო ბაღი Bright Futures', en: 'Bright Futures Preschool', ru: 'Детский сад Bright Futures', short: { ka: 'Bright Futures', en: 'Bright Futures', ru: 'Bright Futures' }, m: 202, src: 'osm' },
+  { id: 'school', cat: 'school', icon: '21', x: 350, z: 60, ka: '№21 საჯარო სკოლა', en: 'Public School #21', ru: 'Публичная школа №21', short: { ka: 'სკოლა №21', en: 'School #21', ru: 'Школа №21' }, m: 355, src: 'osm' },
+  { id: 'iliauni', cat: 'school', icon: 'U', x: -388, z: -57, ka: 'ილიას სახელმწიფო უნივერსიტეტი', en: 'Ilia State University', ru: 'Государственный университет Ильи', short: { ka: 'ილიაუნი', en: 'Iliauni', ru: 'Илиауни' }, m: 392, src: 'osm' },
+  { id: 'mall', cat: 'shop', icon: 'S', x: -450, z: -64, ka: 'პიქსელი', en: 'Pixel', ru: 'Пиксель', short: { ka: 'პიქსელი', en: 'Pixel', ru: 'Пиксель' }, m: 455, src: 'osm' },
+  { id: 'mziuri', cat: 'park', icon: 'P', x: -376, z: -375, ka: 'მზიურის პარკი', en: 'Mziuri Park', ru: 'Парк Мзиури', short: { ka: 'მზიური', en: 'Mziuri', ru: 'Мзиури' }, m: 531, src: 'osm' },
+  { id: 'cito', cat: 'health', icon: '+', x: -603, z: 7, ka: 'კლინიკა „ციტო“', en: 'Cito clinic', ru: 'Клиника «Цито»', short: { ka: 'ციტო', en: 'Cito', ru: 'Цито' }, m: 603, src: 'osm' },
 ];
 POIS.forEach((p) => { if (p.min == null) p.min = Math.max(1, Math.round((p.m * 1.3) / 80)); });
 
@@ -159,7 +159,7 @@ function applyI18n() {
   document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', `${el.textContent.trim()} ${t(el.dataset.i18nAria)}`); el.title = t(el.dataset.i18nAria); });
   $('#lang').textContent = t('lang');
   const brand = document.querySelector('a.brand');
-  if (brand) brand.href = `https://biograpi.ge/${getLang()}/gardani`;
+  if (brand) brand.href = `https://biograpi.ge/${getLang()}/libretto`;
   $('#lang').setAttribute('aria-label', getLang() === 'ka' ? t('langToEn') : t('langToKa'));
   $('#about-open')?.setAttribute('aria-label', t('about'));
   $('#hint-ok')?.setAttribute('aria-label', t('close'));
@@ -261,7 +261,7 @@ function paintViewToggle() {
   toggle.setAttribute('aria-pressed', String(to3d));
 }
 $('#lang').addEventListener('click', () => { setLang(getLang() === 'ka' ? 'en' : 'ka'); applyI18n(); syncHistory(); track('language', { lang: getLang() }); });
-const INTRO_KEY = 'gardani-intro';
+const INTRO_KEY = 'libretto-intro';
 function introCollapsedDefault() {
   const saved = sessionStorage.getItem(INTRO_KEY);
   if (saved === 'collapsed' || saved === 'open') return saved === 'collapsed';
@@ -355,7 +355,7 @@ function floorHeading(shown) {
   return `${sts.map(statusLabel).join(', ')}: ${shown} ${t('apartments')}`;
 }
 function announce(msg) { $('#announce').textContent = msg; }
-const towerName = (id) => `${t('block')} ${id}`;
+const towerName = (id) => (id === PROJECT.block.id ? PROJECT.name[getLang()] : `${t('block')} ${id}`);
 
 // ---------- explorer ----------
 function basePanel() { return state.view === 'intro' ? 'intro' : 'explorer'; }
@@ -431,14 +431,14 @@ function syncHistory() {
   const d = depthNow();
   const here = location.pathname + location.search;
   const blockNow = state.filters?.block || '';
-  if (!seeded) { history.replaceState({ gardani: d, render: renderMode, block: blockNow }, '', url); seeded = true; histDepth = d; seedDepth = d; pushed = 0; histRender = renderMode; histBlock = blockNow; return; }
+  if (!seeded) { history.replaceState({ libretto: d, render: renderMode, block: blockNow }, '', url); seeded = true; histDepth = d; seedDepth = d; pushed = 0; histRender = renderMode; histBlock = blockNow; return; }
   if (here === url) { histDepth = d; histRender = renderMode; histBlock = blockNow; return; }
   const crossing = histRender !== renderMode;
   const blockChanged = blockNow !== histBlock;
   // Choosing a block is a step you can go back from. Clearing it replaces this entry so ?block= does not reopen.
   const blockStep = blockChanged && !!blockNow;
-  if (crossing || d > histDepth || blockStep) { history.pushState({ gardani: d, render: renderMode, block: blockNow }, '', url); pushed += 1; }
-  else history.replaceState({ gardani: d, render: renderMode, block: blockNow }, '', url);
+  if (crossing || d > histDepth || blockStep) { history.pushState({ libretto: d, render: renderMode, block: blockNow }, '', url); pushed += 1; }
+  else history.replaceState({ libretto: d, render: renderMode, block: blockNow }, '', url);
   histDepth = d;
   histRender = renderMode;
   histBlock = blockNow;
@@ -491,11 +491,11 @@ function seedHistory() {
   }
   state.view = 'intro'; state.tower = null; state.floor = null; state.apt = null;
   state.filters.block = null;
-  history.replaceState({ gardani: 0, render: renderMode, block: '' }, '', urlForState());
+  history.replaceState({ libretto: 0, render: renderMode, block: '' }, '', urlForState());
   for (const step of steps) {
     state.view = step.view; state.tower = step.tower; state.floor = step.floor; state.apt = step.apt;
     state.filters.block = step.block || null;
-    history.pushState({ gardani: depthNow(), render: renderMode, block: step.block || '' }, '', urlForState());
+    history.pushState({ libretto: depthNow(), render: renderMode, block: step.block || '' }, '', urlForState());
   }
   Object.assign(state, target);
   state.filters.block = savedBlock;
@@ -577,7 +577,7 @@ window.addEventListener('popstate', () => {
   }
   fromPop = true;
   applyHistoryUrl();
-  histDepth = typeof history.state?.gardani === 'number' ? history.state.gardani : depthNow();
+  histDepth = typeof history.state?.libretto === 'number' ? history.state.libretto : depthNow();
   histBlock = state.filters?.block || '';
   histRender = renderMode;
   pushed = Math.max(0, histDepth - seedDepth);
@@ -597,7 +597,7 @@ function paintTourChrome() {
   const close = $('#tour-close');
   if (close) close.textContent = t('close');
   const sw = dlg.querySelector('.tour-switch');
-  if (sw) sw.innerHTML = [1, 2].map((n) => `<button type="button" data-tour-switch="${n}" aria-pressed="${n === tourView}">${t('tourScene')} ${n}</button>`).join('');
+  if (sw) sw.innerHTML = '';
   const status = dlg.querySelector('.tour-status');
   if (status && !status.hidden && !tourMod) status.textContent = t('tourFail');
 }
@@ -614,7 +614,7 @@ function requestCloseTour() {
   tourClosing = false;
   hideTour();
   // Replace the tour entry. history.back() can leave the site when the previous entry is biograpi.ge.
-  history.replaceState({ ...(history.state || {}), tour: 0, gardani: depthNow(), render: renderMode }, '', urlForState());
+  history.replaceState({ ...(history.state || {}), tour: 0, libretto: depthNow(), render: renderMode }, '', urlForState());
 }
 function openTour(n) {
   const view = [1, 2].includes(+n) ? +n : 1;
@@ -627,7 +627,7 @@ function openTour(n) {
   if (!tourOpen) {
     tourOpen = true;
     tourClosing = false;
-    history.pushState({ ...(history.state || {}), gardani: typeof histDepth === 'number' ? histDepth : 0, tour: view }, '', location.href);
+    history.pushState({ ...(history.state || {}), libretto: typeof histDepth === 'number' ? histDepth : 0, tour: view }, '', location.href);
     tourPushed = true;
   }
   const job = tourChain.then(async () => {
@@ -638,7 +638,7 @@ function openTour(n) {
     tourReady = true;
     status.hidden = true;
   }).catch((e) => {
-    console.warn('[gardani] 360 tour', e);
+    console.warn('[libretto] 360 tour', e);
     if (!tourOpen) return;
     status.hidden = false;
     status.textContent = t('tourFail');
@@ -1680,8 +1680,7 @@ document.addEventListener('click', (e) => {
 
 // ---------- about ----------
 function tourCards() {
-  const href = 'https://gdvali777-jpg.github.io/GARDANI-360/';
-  return `<h3>${t('tour')}</h3><p class="note"><a href="${href}" target="_blank" rel="noopener">gardani1 / gardani2</a></p><div class="tour-cards">${[1, 2].map((n) => `<a class="tour-card" href="${href}" target="_blank" rel="noopener"><span class="tour-badge">360°</span><span class="tour-card-name">${t('tourScene')} ${n}</span></a>`).join('')}</div>`;
+  return `<h3>${t('tour')}</h3><p class="note">${esc(t('tourNote'))}</p><div class="tour-cards"><button type="button" class="tour-card" data-tour-view="1"><span class="tour-badge">360°</span><span class="tour-card-name">${esc(t('tourScene'))}</span></button></div>`;
 }
 let factsBlock = PROJECT.block.id;
 function factsHtml() {
@@ -1739,6 +1738,10 @@ function bindExteriorVideo(root) {
 const GALLERY_RENDERS = [
   { file: 'renders/hero.webp', thumb: 'renders/hero-thumb.webp' },
   { file: 'renders/ext-02.webp', thumb: 'renders/ext-02-thumb.webp' },
+  { file: 'renders/ext-01.webp', thumb: 'renders/ext-01-thumb.webp' },
+  { file: 'renders/ext-03.webp', thumb: 'renders/ext-03-thumb.webp' },
+  { file: 'renders/ext-05.webp', thumb: 'renders/ext-05-thumb.webp' },
+  { file: 'renders/ext-04.webp', thumb: 'renders/ext-04-thumb.webp' },
 ];
 function lobbySlides() {
   return LOBBY_SHOTS.map((shot) => {
@@ -1766,11 +1769,9 @@ function openAbout() {
     ${exteriorHtml()}
     ${factsHtml()}
     ${tourCards()}
-    ${L.aboutBody.slice(0, 3).map((p) => `<p>${esc(p)}</p>`).join('')}
-    <p>${esc(L.aboutOffer)}</p>
-    <p class="note"><a href="${t('statSrcUrl')}" target="_blank" rel="noopener">* ${esc(t('statSrc'))}</a></p>
-    <p>${esc(L.aboutBody[3])}</p>
-    <p>${esc(L.aboutSchedule)}</p>
+    ${L.aboutBody.map((p) => `<p>${esc(p)}</p>`).join('')}
+    ${L.aboutOffer ? `<p>${esc(L.aboutOffer)}</p>` : ''}
+    ${L.aboutSchedule ? `<p>${esc(L.aboutSchedule)}</p>` : ''}
     <p class="note"><a href="${t('investSrcUrl')}" target="_blank" rel="noopener">* ${esc(t('investSrc'))}</a></p>
     <h3>${t('gallery')}</h3><div class="gallery">${GALLERY_RENDERS.map((shot, i) => `<button type="button" data-render-shot="${i}"><img src="${esc(BASE + shot.thumb)}" alt="${esc(t('projectName'))}" loading="lazy" draggable="false"/></button>`).join('')}</div>
     <h3>${t('method')}</h3><p style="font-size:13px;color:var(--muted)">${t('methodBody')}</p>
@@ -1981,7 +1982,7 @@ document.querySelectorAll('[data-layer]').forEach((i) => i.addEventListener('cha
   if (i.dataset.layer === 'labels') {
     app.classList.toggle('hide-labels', !i.checked);
     if (!i.checked) enabledCats.clear();
-    else placeCats().forEach((c) => { if (['metro', 'school', 'bus'].includes(c)) enabledCats.add(c); });
+    else placeCats().forEach((c) => { if (['school', 'park', 'kinder'].includes(c)) enabledCats.add(c); });
     paintPlaces();
     syncPoi();
   } else state.scene?.setLayer(i.dataset.layer, i.checked);
@@ -2039,7 +2040,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 function showHint() {
-  if (localStorage.getItem('gardani-hint')) return;
+  if (localStorage.getItem('libretto-hint')) return;
   const h = $('#hint'); h.hidden = false;
   state.scene?.request();
   let closed = false;
@@ -2047,7 +2048,7 @@ function showHint() {
     if (closed) return;
     closed = true;
     h.hidden = true;
-    localStorage.setItem('gardani-hint', '1');
+    localStorage.setItem('libretto-hint', '1');
     state.scene?.request();
     document.removeEventListener('pointerdown', onDoc, true);
   };
@@ -2060,8 +2061,8 @@ function showHint() {
 // cheap capability check; real context creation failure is handled in boot()
 function hasWebGL() { return !!(window.WebGL2RenderingContext || window.WebGLRenderingContext); }
 
-const PLACE_ORDER = ['metro', 'school', 'kinder', 'health', 'bus', 'shop', 'bank'];
-const enabledCats = new Set(['metro', 'school', 'bus']);
+const PLACE_ORDER = ['school', 'park', 'kinder', 'health', 'shop', 'bus', 'metro', 'bank'];
+const enabledCats = new Set(['school', 'park', 'kinder']);
 let placesOpen = false;
 let placesListOpen = false;
 // Render view has no map to pin places on, so the chosen categories show as cards over the still.
@@ -2088,7 +2089,7 @@ function paintPlaces() {
   $('#places-panel')?.setAttribute('aria-label', t('places'));
   const buttons = [`<button type="button" data-cat="all" aria-pressed="${allOn}">${t('placesAll')}</button>`];
   const catIds = placeCats();
-  const lead = ['metro', 'school', 'bus'].filter((c) => catIds.includes(c));
+  const lead = ['school', 'park', 'kinder'].filter((c) => catIds.includes(c));
   for (const c of [...lead, ...catIds.filter((c) => !lead.includes(c))]) {
     buttons.push(`<button type="button" data-cat="${c}" aria-pressed="${enabledCats.has(c)}">${t('poiCat')[c]}</button>`);
   }
@@ -2394,10 +2395,10 @@ async function boot() {
   renderShell();
   if (params.get('filters') === '1') {
     showOnly('filters'); renderFilters();
-    history.replaceState({ gardani: histDepth }, '', urlForState());
+    history.replaceState({ libretto: histDepth }, '', urlForState());
   }
-  window.__gardani = window.__gardani || { state };
-  window.__gardani.droneFor = (block, floor) => photosFor(droneIndex, block, floor);
+  window.__libretto = window.__libretto || { state };
+  window.__libretto.droneFor = (block, floor) => photosFor(droneIndex, block, floor);
   track('page_view', { view: renderMode ? 'render' : state.view, lang: getLang() });
   lastViewKey = viewKey();
   try {
@@ -2406,7 +2407,7 @@ async function boot() {
     markChunksReady();
   } catch (e) {
     if (isChunkError(e)) { recoverChunk(); return; }
-    if (!renderMode) { console.warn('[gardani] 3d unavailable', e); startFallback(); }
+    if (!renderMode) { console.warn('[libretto] 3d unavailable', e); startFallback(); }
   }
 }
 async function startIsometry() {
@@ -2481,7 +2482,7 @@ async function start3D(params, ctxP) {
       else { tip.textContent = towerName(hit.id); if (state.view === 'towers' || state.view === 'intro') S.highlightTower(hit.id); }
     },
   });
-  state.scene = S; window.__gardani = { S, state, droneFor: (block, floor) => photosFor(droneIndex, block, floor) };
+  state.scene = S; window.__libretto = { S, state, droneFor: (block, floor) => photosFor(droneIndex, block, floor) };
   paintIsoPois();
   makeLabels(S);
   const needle = $('#needle');

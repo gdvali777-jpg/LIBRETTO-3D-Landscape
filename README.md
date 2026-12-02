@@ -1,13 +1,15 @@
-# Gardani by Biograpi Living
+# Libretto by Biograpi Living
 
-Interactive 3D site for Gardani, one residential building in Gldani, Tbilisi, at Alexi Gobronidze St 6.
+Interactive 3D site for Libretto, one residential building in Vake, Tbilisi, at Zakaria Paliashvili St 11.
 
-- Block `GD`
-- Floors 5–37 are residential
-- 495 apartments, 15 on each of those floors
+- Block `LB`
+- Floors 2–15 are residential, 94 apartments (7 on most floors, 6 on floors 3, 4, 6 and 7)
+- Ground floor commercial (605.1 m²) and two parking levels (25 spaces) are labels only
 - Languages: Georgian, English, and Russian
 
-The site is [https://gardani.biograpi.ge/](https://gardani.biograpi.ge/). `public/CNAME` is that domain.
+The site is meant for [https://libretto.biograpi.ge/](https://libretto.biograpi.ge/). `public/CNAME` is that domain.
+
+Built from the Gardani site ([GARDANI-3D-Landscape](https://github.com/gdvali777-jpg/GARDANI-3D-Landscape) at `7ac280d`), which itself came from the Hisni site.
 
 Sales phone: 0322 500 505 (`tel:+995322500505`). WhatsApp: [https://api.whatsapp.com/send?phone=995577353581](https://api.whatsapp.com/send?phone=995577353581).
 
@@ -20,41 +22,46 @@ npm run dev
 
 Vite uses `base: '/'`. Open [http://localhost:5173/](http://localhost:5173/).
 
-```bash
-npm run build
-npm run preview
-```
-
 ## Deploy
 
-Pushes to `main`, and manual runs from the Actions tab, build the site and upload `dist/` to GitHub Pages (`.github/workflows/pages.yml`).
-
-On the repository, **Settings → Pages → Source** is **GitHub Actions**. Do not point Pages at a branch folder.
+Pushes to `main`, and manual runs from the Actions tab, build the site and upload `dist/` to GitHub Pages (`.github/workflows/pages.yml`). On the repository, **Settings → Pages → Source** is **GitHub Actions**.
 
 ## Data
 
-`public/data/apartments.json` is the Gardani catalog snapshot: project Gardani by Biograpi Living, block `GD`, 495 apartments. Prices are stored only for available apartments.
+Every input is read-only and comes from three places:
 
-There is no live catalog connection. `scripts/refresh-inventory.mjs`, `npm run refresh:inventory`, and `.github/workflows/refresh-inventory.yml` are manual-only no-ops. The workflow schedule is off. Apartment data updates arrive later as [DATA] pull requests. Do not copy an old backup over `public/data/apartments.json`.
+| Output | Script | Source |
+| --- | --- | --- |
+| `public/data/apartments.json` | `scripts/build-libretto-data.py` | Bitrix catalog section LIBRETTO (102), exported 2 Dec 2026 08:25, plus the floor drawings of biograpi.ge `/ka/lb/apartments` |
+| `public/data/context.json` | `scripts/prep-libretto-context.py` | OpenStreetMap extract, 720 m around the Paliashvili 11 plot (`docs/MASTER-PLAN.md`) |
+| `public/data/isometry-floors.json` | `scripts/prep-libretto-isometry.py` | biograpi.ge block drawing |
+| renders, lobby, plans, drone, video, sales PDFs | `scripts/prep-libretto-media.py` | SharePoint Design Development / 09. Libretto / 10. Marketing & Sales |
 
-Do not run `scripts/prep_apartments.py`, `prep_bitrix.py`, `prep_context.py`, or `prep_site.py`. They are not the Gardani data path.
+Prices are stored only for available apartments. No client names, product ids or deal ids are written. There is no live catalog connection: `scripts/refresh-inventory.mjs` is a manual no-op, and updates arrive as [DATA] pull requests.
+
+What is approximate:
+
+- Apartment outlines come from the public floor drawings, which are an axonometric view. They are projected back onto plan axes and fitted to the plot. They show where each apartment is, not its surveyed shape.
+- Floor levels follow the drone shots (floor 2 at 5.00 m, 3.40 m per floor).
+- The info card's Google Maps link opens a station in Gldani, so the site uses the Paliashvili 11 plot from OSM instead.
 
 ## UI
 
-Explorer: building, then floor, then apartment. The apartment card shows the plan, area, type, facing, status, and a price only when the apartment is available. The project panel has the lobby renders, the exterior film, and the block facts.
+Explorer: building, then floor, then apartment. The apartment card shows the 2D/3D plan, area, type, side, status, a price only when the apartment is available, the drone photos from that floor (north and south), and the official floor and apartment PDFs. The project panel has the lobby renders, the exterior film, renders and the building facts. The 360° button opens the Kuula two-bedroom interior.
 
-Deep links include `?view=block&tower=GD`, `?view=floor&tower=GD&floor=16`, `?apt=GD-20-226`, `?lang=ka|en|ru`, `?view=3d`, and `?light=night`.
+The landing still is the C1 street render. Floors are cut along the three vertical facade edges (`frame.edges` in `render-frames.json`) so the bands follow the perspective.
+
+Deep links include `?view=block&tower=LB`, `?view=floor&tower=LB&floor=9`, `?apt=LB-09-046`, `?lang=ka|en|ru`, `?view=3d`, and `?light=night`.
 
 ## Tests
 
 ```bash
-npm test                 # Playwright UI tests
-npm run test:data        # catalog checks and the disabled refresh script
+npm run test:data
 npx playwright test --config=playwright.smoke.config.js
 ```
 
-Smoke viewports are desktop 1440×900, 768×1024, 390×844, and 360×800.
+Smoke viewports are desktop 1440×900, 768×1024, 390×844, and 360×800. `tests/ui` is the older suite inherited from Hisni and is not the PR gate.
 
 ## Fonts
 
-Effra and Ping Gel are self-hosted in `public/fonts/` and used for the interface.
+Effra and Ping Gel are self-hosted in `public/fonts/`.

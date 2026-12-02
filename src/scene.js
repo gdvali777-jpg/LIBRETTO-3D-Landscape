@@ -26,7 +26,7 @@ function towerRadius(T) {
 const C = {
   terracotta: 0xb06e4b, terracottaDark: 0x8e5236, cream: 0xebe3d2, fiber: 0xe7dfd0,
   glass: 0x30343a, ground: 0xe4e0d3, site: 0xd9d6c4, grass: 0xc3d5ad, road: 0xa7a49c, foot: 0xd2cdbf,
-  primary: 0xe27050, secondary: 0xa6c0c0, navy: 0x1a1120,
+  primary: 0x2a9390, secondary: 0xcf9b42, navy: 0x1a1120,
 };
 export const STATUS_COLOR = { available: 0x2f7d4a, reserved: 0xe2a54b, queue: 0x4f6fa8, sold: 0xb5524a, nfs: 0x9a9a9a, unknown: 0x9a9a9a };
 
@@ -226,7 +226,7 @@ function ribbon(line, w, y, color, out) {
 const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 120 }) : setTimeout(r, 0)));
 export async function createScene(container, ctx, { weak = false, onPick, onHover, onProgress, onRangeSwipe, apartments = [] } = {}) {
   let _t = performance.now(); const DBG = location.search.includes('debug');
-  const step = async (p) => { if (DBG) console.log('[gardani] step', p, Math.round(performance.now() - _t)); onProgress?.(p); await idle(); _t = performance.now(); };
+  const step = async (p) => { if (DBG) console.log('[libretto] step', p, Math.round(performance.now() - _t)); onProgress?.(p); await idle(); _t = performance.now(); };
   const renderer = new THREE.WebGLRenderer({ antialias: !weak, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, weak ? 1.25 : 2));
   renderer.setSize(container.clientWidth, container.clientHeight);
@@ -239,15 +239,16 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
   const camera = new THREE.PerspectiveCamera(38, container.clientWidth / container.clientHeight, 2, 4000);
   // Home camera. The landing still is the distant full-tower view (renders/hero.webp).
   // Block I front left, IV on the right. Portrait phones keep the earlier south-west view.
-  const HOME_WIDE = { pos: [261, 410, -338], look: [0, 45, 10] };
+  // Libretto faces Paliashvili Street to the south. Home looks at that facade from the south-east.
+  const HOME_WIDE = { pos: [150, 120, 210], look: [0, 22, 0] };
   const homeView = () => {
-    if (camera.aspect < 0.8) { const k = 1.75; return { pos: [-330 * k, 260 * k, 420 * k], look: [0, 45, 10] }; }
+    if (camera.aspect < 0.8) { const k = 1.6; return { pos: [110 * k, 110 * k, 220 * k], look: [0, 22, 0] }; }
     return HOME_WIDE;
   };
   camera.position.set(...homeView().pos);
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(0, 45, 10); controls.enableDamping = true; controls.dampingFactor = 0.08;
-  controls.minDistance = 40; controls.maxDistance = 1100; controls.maxPolarAngle = Math.PI * 0.47; controls.minPolarAngle = 0.05;
+  controls.target.set(0, 22, 0); controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.minDistance = 25; controls.maxDistance = 1100; controls.maxPolarAngle = Math.PI * 0.47; controls.minPolarAngle = 0.05;
   controls.screenSpacePanning = false; controls.zoomToCursor = true;
 
   const hemi = new THREE.HemisphereLight(0xf4f1ea, 0x8b8577, 1.2); scene.add(hemi);
@@ -270,7 +271,7 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
   const order = ['footway', 'path', 'steps', 'track', 'service', 'construction', 'residential', 'tertiary_link', 'tertiary', 'secondary_link', 'secondary', 'primary_link', 'primary', 'trunk_link', 'trunk'];
   order.forEach((k, i) => (ctx.roads[k] || []).forEach((l) => ribbon(pairs(l), roadW[k] || 4, 0.08 + i * 0.012, ['footway', 'path', 'steps', 'track'].includes(k) ? footCol : roadCol, flat)));
   (ctx.rail || []).forEach((l) => ribbon(pairs(l), 3, 0.3, new THREE.Color(0x8d8578), flat));
-  // Master-plan walk to Akhmeteli Theatre metro: short dashes, not a road.
+  // Optional walk line (context.walk): short dashes, not a road. Libretto has none yet.
   const walk = { pos: [], col: [] };
   const walkCol = new THREE.Color(0x1a1120);
   for (const line of ctx.walk || []) {
@@ -317,7 +318,7 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
   for (let i = 0; i < 26; i++) { const x = -110 + rand() * 230, z = -20 + rand() * 80; if (pointIn([x, z], podPoly)) patches.push(new THREE.CircleGeometry(3 + rand() * 5, 12).rotateX(-Math.PI / 2).translate(x, PODIUM_H + 0.05, z)); }
   if (patches.length) { const pm = new THREE.Mesh(mergeGeos(patches), new THREE.MeshStandardMaterial({ color: 0x82975e, roughness: 1 })); layers.project.add(pm); projectDress.push(pm); }
 
-  // One residential shaft. The base under floor 5 is unlabeled. Commercial and office are text labels only.
+  // One residential shaft over the commercial ground floor (label only).
   // The tower stands out: window facade and a slab edge on each floor.
   // Availability is a green or red tint over that facade. Context buildings stay plain.
   const BAND_GREEN = 0x8b9b46;
@@ -1469,7 +1470,7 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
       if (moving) { updateLabels(false); labelsDirty = true; }
       else if (labelsDirty) { updateLabels(true); labelsDirty = false; }
       needs = false;
-      window.__gardaniStats = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, dpr: renderer.getPixelRatio(), shadows: renderer.shadowMap.enabled };
+      window.__librettoStats = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, dpr: renderer.getPixelRatio(), shadows: renderer.shadowMap.enabled };
     } else if (labelsDirty) { updateLabels(true); labelsDirty = false; }
   }
   document.fonts?.ready?.then(() => request());
@@ -1810,7 +1811,7 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
     controls.maxAzimuthAngle = sph.theta + 0.65;
   }
   function restoreRealCamera() {
-    controls.minDistance = 40;
+    controls.minDistance = 25;
     controls.maxDistance = 1100;
     controls.minPolarAngle = 0.05;
     controls.maxPolarAngle = Math.PI * 0.47;
@@ -1914,7 +1915,7 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
       request();
     },
     toggleRotate() { autoRotate = !autoRotate; return autoRotate; },
-    stats: () => ({ ...window.__gardaniStats, neighbourTris: nb.tris, trees: tp.length }),
+    stats: () => ({ ...window.__librettoStats, neighbourTris: nb.tris, trees: tp.length }),
     towerLabelPos: (id) => towers.get(id).label,
   };
 }
