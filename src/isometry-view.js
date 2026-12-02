@@ -1,7 +1,7 @@
 // Libretto facade drawing. Floor shapes are the 14 outlines (floors 2–15) from the public
 // biograpi.ge block page. Green and red are ours.
 
-import { floorIsGreen } from './floor-match.js';
+import { floorIsGreen, floorShareFill } from './floor-match.js';
 import { PROJECT } from './project.config.js';
 
 const BASE = import.meta.env.BASE_URL;
@@ -17,9 +17,12 @@ export async function createIsometryView(opts) {
   if (cfg.viewBox) svg.setAttribute('viewBox', cfg.viewBox.join(' '));
 
   function draw() {
+    const defs = [];
     const floors = cfg.floors.map((band) => {
       const free = floorIsGreen(opts.apartments(), band.block, band.floor);
-      const fill = free ? GREEN : RED;
+      const share = floorShareFill(opts.apartments(), band.block, band.floor, GREEN, RED, 'iso');
+      if (share.def) defs.push(share.def);
+      const fill = share.fill || (free ? GREEN : RED);
       const label = `${opts.towerName(band.block)} ${opts.t('floor')} ${band.floor}`;
       return `<path class="iso-floor ${free ? 'is-free' : 'is-sold'}" data-block="${band.block}" data-floor="${band.floor}" d="${band.d}" fill="${fill}" tabindex="-1" role="button" aria-label="${label}"/>`;
     });
@@ -33,7 +36,7 @@ export async function createIsometryView(opts) {
       const color = has ? '#1a1120' : '#f0ebd4';
       return `<g class="iso-badge" pointer-events="none" aria-hidden="true"><circle cx="${b.x}" cy="${b.y}" r="28" fill="${fill}" stroke="rgba(255,255,255,.92)" stroke-width="3"/><text x="${b.x}" y="${b.y}" text-anchor="middle" dominant-baseline="central" fill="${color}" font-size="${b.id.length > 2 ? 16 : 18}" font-weight="700" font-family="Ping Gel, Effra, system-ui, sans-serif">${b.id}</text></g>`;
     });
-    svg.innerHTML = floors.join('') + roofs.join('') + badges.join('');
+    svg.innerHTML = (defs.length ? `<defs>${defs.join('')}</defs>` : '') + floors.join('') + roofs.join('') + badges.join('');
   }
 
   function tipFor(el, ev) {
