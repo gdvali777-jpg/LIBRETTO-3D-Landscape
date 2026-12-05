@@ -1903,7 +1903,7 @@ function paintIsoPois() {
   const root = $('#isometry-view');
   if (!box || !root) return;
   const hideAll = app.classList.contains('hide-labels') || app.classList.contains('is-render') || renderMode;
-  const rows = POIS.filter((p) => enabledCats.has(p.cat));
+  const rows = POIS.filter((p) => poiMarked(p));
   box.hidden = hideAll || !rows.length;
   if (box.hidden) { closePoiPop(); return; }
   const L = getLang();
@@ -2065,7 +2065,16 @@ function showHint() {
 function hasWebGL() { return !!(window.WebGL2RenderingContext || window.WebGLRenderingContext); }
 
 const PLACE_ORDER = ['school', 'park', 'kinder', 'health', 'shop', 'bus', 'metro', 'bank'];
-const enabledCats = new Set(['school', 'park', 'kinder', 'bus']);
+// Nearest place of each category, then the three closest of those. The 3D model
+// highlights only that nearest place; the panel list still shows every place.
+const nearestByCat = new Map();
+for (const p of [...POIS].sort((a, b) => a.m - b.m || a.id.localeCompare(b.id))) {
+  if (!nearestByCat.has(p.cat)) nearestByCat.set(p.cat, p);
+}
+const enabledCats = new Set([...nearestByCat.values()].sort((a, b) => a.m - b.m).slice(0, 3).map((p) => p.cat));
+function poiMarked(p) {
+  return enabledCats.has(p.cat) && nearestByCat.get(p.cat)?.id === p.id;
+}
 let placesOpen = false;
 let placesListOpen = false;
 // Render view has no map to pin places on, so the chosen categories show as cards over the still.
@@ -2129,7 +2138,7 @@ function syncPoi() {
   const hideAll = app.classList.contains('hide-labels');
   labelEls.forEach(({ el, poi }) => {
     if (!poi) return;
-    const on = enabledCats.has(poi.cat) && !hideAll;
+    const on = poiMarked(poi) && !hideAll;
     el.hidden = !on;
     el.classList.toggle('poi-on', on);
   });
