@@ -750,7 +750,7 @@ html.boot-render footer, html.boot-render #hint { display: none !important; }
   /* Keep the call circle off the left tower, and lift the floor-list chip off floors 6–7. */
   #app:not(.is-render) .call-fab { bottom: calc(var(--bottom-stage) + 12px); }
   #app.is-render .call-fab { left: auto; right: calc(var(--rail-right) + var(--rail-w) + 8px); bottom: calc(var(--bottom-safe) + var(--control-h) + 12px); }
-  #app.is-render #render-floors { left: auto; right: calc(var(--rail-right) + var(--rail-w) + 8px); bottom: calc(var(--bottom-safe) + var(--control-h) + 12px + 68px); }
+  #app.is-render #render-floors { left: auto; right: calc(var(--rail-right) + var(--rail-w) + 8px); bottom: calc(var(--bottom-safe) + var(--control-h) + 12px + 60px + 8px + var(--control-h) + 8px); }
   /* An open sheet covers the lower left, where the circle used to sit on დარეკვა and the about link. */
   #app:has(#apt-card:not([hidden])) .call-fab,
   #app:has(#explorer:not([hidden])) .call-fab,
@@ -946,26 +946,31 @@ html.boot-render footer, html.boot-render #hint { display: none !important; }
   .apt-card .kuula-frame { height: min(168px, 28dvh); }
   .apt-card .plan { max-height: 18dvh; }
 }
-/* Render view hides the map bar, but the infrastructure button still has to open. */
+/* Render view: infrastructure sits just above the phone button.
+   The label is wider than the phone circle, and the zoom column is immediately
+   beside that circle, so the pill shares the phone's outer edge (right on a
+   phone, left on a wide screen) instead of covering 360°. */
 html.boot-render #app .layers,
 #app.is-render .layers {
   display: flex !important;
   width: max-content;
+  max-width: calc(100vw - var(--rail-right) - var(--rail-w) - 16px);
+  padding: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  left: var(--edge);
   right: auto;
-  max-width: calc(100vw - var(--sheet-right, 72px) - var(--edge));
+  bottom: calc(var(--bottom-safe) + 64px + var(--control-h) + 8px + 60px + 8px);
 }
 html.boot-render #app .layers > :not(.places-wrap),
 #app.is-render .layers > :not(.places-wrap) { display: none !important; }
-html.boot-render #app .layers,
-#app.is-render .layers { background: var(--surface); }
 @media (max-width: 819px) and (min-height: 521px) {
+  html.boot-render #app .layers,
   #app.is-render .layers {
-    bottom: calc(var(--bottom-safe) + 62px + var(--control-h));
+    left: auto;
+    right: calc(var(--rail-right) + var(--rail-w) + 8px);
+    bottom: calc(var(--bottom-safe) + var(--control-h) + 12px + 60px + 8px);
   }
-}
-@media (min-width: 820px) {
-  /* On the photo view the call button sits at the lower left. Keep the infrastructure control clear of it. */
-  #app.is-render .layers { left: calc(var(--edge) + 76px); }
 }
 
 /* Closing the project card hides it at every width. The project name in the bottom bar brings it back. */
