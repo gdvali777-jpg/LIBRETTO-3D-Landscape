@@ -37,7 +37,7 @@ Every input is read-only and comes from three places:
 | `public/data/isometry-floors.json` | `scripts/prep-libretto-isometry.py` | biograpi.ge block drawing |
 | renders, lobby, plans, drone, video, sales PDFs | `scripts/prep-libretto-media.py` | SharePoint Design Development / 09. Libretto / 10. Marketing & Sales |
 
-Prices are stored only for available apartments. No client names, product ids or deal ids are written. There is no live catalog connection: `scripts/refresh-inventory.mjs` is a manual no-op, and updates arrive as [DATA] pull requests.
+Prices are stored only for available apartments. No client names, product ids or deal ids are written. `scripts/refresh-inventory.mjs` reads Bitrix24 catalog section LIBRETTO (102) with the repository secret `BITRIX_WEBHOOK_URL` (list/get only; it never creates a webhook) and, when status, price or area changed, opens a pull request that contains only `public/data/apartments.json`. The workflow runs at 10:00 and 22:00 Asia/Tbilisi, Monday to Saturday.
 
 What is approximate:
 
