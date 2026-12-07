@@ -2,12 +2,17 @@ name: Refresh inventory from Bitrix
 
 # Reads apartment status, price and area from the Bitrix24 catalog (LIBRETTO section).
 # When the catalog changed, opens a pull request that contains only
-# public/data/apartments.json and squash-merges it after the UI smoke check passes.
-# A direct push to main is not used: the branch ruleset requires a pull request
-# and that check. The workflow token cannot start pull_request workflows, so this
-# job starts UI smoke itself with workflow_dispatch (that event is allowed).
-# Needs the repository secret BITRIX_WEBHOOK_URL. Without it the job does nothing.
-# The script only calls Bitrix list/get methods. It never creates a webhook.
+# public/data/apartments.json. UI smoke runs in this workflow, on that commit,
+# via workflow_call. A pull request opened with this token starts the separate
+# pr-smoke.yml workflow in the action_required state, and that run never
+# executes, so it is not the gate and this job does not watch it.
+# main has no ruleset requiring a check named "UI smoke" (rules API, 2026-12-07).
+# A commit status of that name is still recorded, and only after this run's
+# smoke job passed on the inventory commit. Merge and the Pages deploy go
+# through the API with GH_REPO set, because this job has no checkout: a token
+# merge does not start other workflows, and `gh` cannot see the repository
+# without GH_REPO. The script only calls Bitrix list/get methods. It never
+# creates a webhook. Needs the repository secret BITRIX_WEBHOOK_URL.
 
 on:
   schedule:
@@ -23,6 +28,7 @@ permissions:
   contents: write
   pull-requests: write
   actions: write
+  statuses: write
 
 concurrency:
   group: refresh-inventory
@@ -31,6 +37,11 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.publish.outputs.changed }}
+      branch: ${{ steps.publish.outputs.branch }}
+      pr: ${{ steps.publish.outputs.pr }}
+      sha: ${{ steps.publish.outputs.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -53,14 +64,17 @@ jobs:
             node scripts/refresh-inventory.mjs --from-bitrix
           fi
 
-      - name: Open a pull request and merge it after UI smoke
+      - name: Open a pull request
+        id: publish
         if: ${{ inputs.dry_run != true }}
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           if git diff --quiet -- public/data/apartments.json; then
             echo "No changes in Bitrix."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           extra=$(git status --porcelain | grep -v 'public/data/apartments.json$' || true)
@@ -69,6 +83,7 @@ jobs:
             echo "$extra"
             exit 1
           fi
+          node --test tests/data/*.test.mjs
           stamp=$(TZ=Asia/Tbilisi date +%Y-%m-%d-%H%M%S)
           branch="inventory/${stamp}"
           git config user.name "github-actions[bot]"
@@ -77,37 +92,111 @@ jobs:
           git add public/data/apartments.json
           git commit -m "Refresh Libretto inventory from Bitrix (${stamp:0:10})"
           git push -u origin "$branch"
+          sha=$(git rev-parse HEAD)
           url=$(gh pr create --base main --head "$branch" \
             --title "Refresh Libretto inventory from Bitrix" \
-            --body "Automated inventory refresh. The only file in this pull request is \`public/data/apartments.json\`. UI smoke must pass before merge.")
-          echo "Opened $url"
-          gh workflow run pr-smoke.yml --ref "$branch"
-          run_id=""
-          for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
-            run_id=$(gh run list --workflow=pr-smoke.yml --branch "$branch" --limit 1 --json databaseId --jq '.[0].databaseId')
-            if [ -n "$run_id" ] && [ "$run_id" != "null" ]; then
-              break
-            fi
-            sleep 3
-          done
-          if [ -z "$run_id" ] || [ "$run_id" = "null" ]; then
-            echo "UI smoke did not start for $branch"
+            --body "Automated inventory refresh. The only file in this pull request is \`public/data/apartments.json\`. UI smoke runs in the refresh workflow on \`$sha\` before merge.")
+          echo "Opened $url on $sha"
+          {
+            echo "changed=true"
+            echo "branch=$branch"
+            echo "pr=$url"
+            echo "sha=$sha"
+          } >> "$GITHUB_OUTPUT"
+
+  smoke:
+    needs: refresh
+    if: needs.refresh.outputs.changed == 'true'
+    uses: ./.github/workflows/pr-smoke.yml
+    with:
+      ref: ${{ needs.refresh.outputs.sha }}
+
+  merge:
+    needs: [refresh, smoke]
+    if: always() && needs.refresh.outputs.changed == 'true' && needs.smoke.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record UI smoke, merge, and deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_URL: ${{ needs.refresh.outputs.pr }}
+          SHA: ${{ needs.refresh.outputs.sha }}
+          SMOKE_SHA: ${{ needs.smoke.outputs.sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SHA" ] || [ "$SMOKE_SHA" != "$SHA" ]; then
+            echo "Refusing to record UI smoke. Smoke tested ${SMOKE_SHA:-nothing}; inventory commit is ${SHA:-missing}."
             exit 1
           fi
-          gh run watch "$run_id" --exit-status
-          conclusion=""
-          for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
-            conclusion=$(gh pr view "$url" --json statusCheckRollup --jq '[.statusCheckRollup[]? | select(.name == "UI smoke") | .conclusion] | first // empty')
-            if [ "$conclusion" = "SUCCESS" ]; then
+          run_url="${GITHUB_SERVER_URL}/${GH_REPO}/actions/runs/${GITHUB_RUN_ID}"
+          posted=$(gh api --method POST "repos/${GH_REPO}/statuses/${SHA}" \
+            -f state=success \
+            -f context='UI smoke' \
+            -f target_url="$run_url" \
+            -f description="UI smoke passed in refresh run ${GITHUB_RUN_ID}" \
+            --jq '.state + " " + .context + " " + .sha')
+          echo "Recorded commit status: $posted"
+          case "$posted" in
+            "success UI smoke $SHA") ;;
+            *)
+              echo "Commit status was not recorded as UI smoke success on $SHA"
+              exit 1
+              ;;
+          esac
+          number="${PR_URL##*/}"
+          merged=""
+          for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            if out=$(gh api --method PUT "repos/${GH_REPO}/pulls/${number}/merge" \
+              -f merge_method=squash \
+              -f commit_title="Refresh Libretto inventory from Bitrix" \
+              -f commit_message="Automated inventory refresh. The only file is public/data/apartments.json." \
+              --jq '.sha' 2>/dev/null); then
+              if [ -n "$out" ] && [ "$out" != "null" ]; then
+                merged=$out
+                break
+              fi
+            fi
+            already=$(gh api "repos/${GH_REPO}/pulls/${number}" --jq .merged)
+            if [ "$already" = "true" ]; then
+              merged=$(gh api "repos/${GH_REPO}/pulls/${number}" --jq .merge_commit_sha)
               break
             fi
-            sleep 3
+            sleep 5
           done
-          if [ "$conclusion" != "SUCCESS" ]; then
-            echo "UI smoke did not pass on $url (conclusion: ${conclusion:-missing}). Leaving the pull request open."
-            gh pr checks "$url" || true
+          if [ -z "$merged" ] || [ "$merged" = "null" ]; then
+            echo "UI smoke passed on $SHA but $PR_URL did not merge"
             exit 1
           fi
-          gh pr merge "$url" --squash --delete-branch
-          # A merge made with the workflow token does not start other workflows, so start the deploy here.
+          echo "Merged $PR_URL as $merged"
+          branch=$(gh api "repos/${GH_REPO}/pulls/${number}" --jq .head.ref)
+          gh api --method DELETE "repos/${GH_REPO}/git/refs/heads/${branch}" || true
+          prev=$(gh run list --workflow=pages.yml --limit 1 --json databaseId --jq '.[0].databaseId // empty')
           gh workflow run pages.yml --ref main
+          deploy=""
+          for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+            deploy=$(gh run list --workflow=pages.yml --event workflow_dispatch --limit 5 \
+              --json databaseId,headSha --jq "map(select(.databaseId != ${prev:-0} and .headSha == \"$merged\"))[0].databaseId")
+            if [ -n "$deploy" ] && [ "$deploy" != "null" ]; then
+              break
+            fi
+            sleep 3
+          done
+          if [ -z "$deploy" ] || [ "$deploy" = "null" ]; then
+            echo "Pages deploy did not start for $merged"
+            exit 1
+          fi
+          echo "Waiting for Pages deploy $deploy"
+          conclusion=""
+          for _ in $(seq 1 60); do
+            conclusion=$(gh run view "$deploy" --json status,conclusion --jq 'if .status == "completed" then .conclusion else "" end' || true)
+            if [ -n "$conclusion" ]; then
+              break
+            fi
+            sleep 10
+          done
+          if [ "$conclusion" != "success" ]; then
+            echo "Pages deploy $deploy finished as ${conclusion:-incomplete}"
+            exit 1
+          fi
+          echo "Pages deploy $deploy published $merged"
