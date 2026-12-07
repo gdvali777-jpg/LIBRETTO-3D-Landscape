@@ -25,6 +25,8 @@ test('UI smoke success is recorded only for the commit smoke tested', () => {
   const post = refresh.indexOf("context='UI smoke'");
   const merge = refresh.indexOf('/pulls/${number}/merge');
   assert.ok(gate > 0 && compare > gate && post > compare && merge > post);
+  assert.match(refresh, /commits\/\$\{SHA\}\/statuses/);
+  assert.doesNotMatch(refresh, /success UI smoke \$SHA/);
   assert.match(refresh, /GH_REPO: \$\{\{ github\.repository \}\}/);
   assert.match(refresh, /gh workflow run pages\.yml --ref main/);
   assert.doesNotMatch(refresh, /--admin/);

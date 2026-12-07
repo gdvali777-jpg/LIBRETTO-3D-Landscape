@@ -135,15 +135,23 @@ jobs:
             -f context='UI smoke' \
             -f target_url="$run_url" \
             -f description="UI smoke passed in refresh run ${GITHUB_RUN_ID}" \
-            --jq '.state + " " + .context + " " + .sha')
+            --jq '.state + " " + .context')
           echo "Recorded commit status: $posted"
           case "$posted" in
-            "success UI smoke $SHA") ;;
+            "success UI smoke") ;;
             *)
               echo "Commit status was not recorded as UI smoke success on $SHA"
               exit 1
               ;;
           esac
+          # The create response does not include the commit. Read the status back
+          # from this SHA and this run before merging.
+          recorded=$(gh api "repos/${GH_REPO}/commits/${SHA}/statuses" \
+            --jq "[.[] | select(.context == \"UI smoke\" and .state == \"success\" and .target_url == \"$run_url\")] | length")
+          if [ "${recorded:-0}" -lt 1 ]; then
+            echo "UI smoke success for this run was not found on $SHA"
+            exit 1
+          fi
           number="${PR_URL##*/}"
           merged=""
           for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
