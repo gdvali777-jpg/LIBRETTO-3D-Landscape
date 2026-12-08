@@ -31,8 +31,13 @@ export function floorIsGreen(apartments, blockId, floor) {
 
 // Free apartments stay green. The brand brick is a UI fill, not the free-status colour.
 // Red is unchanged. Reserved, queue, not-for-sale and sold are not free.
-export const FLOOR_BAND_GREEN = 'rgba(139, 155, 70, 0.58)';
-export const FLOOR_BAND_RED = 'rgba(210, 42, 36, 0.58)';
+// The 3D floor bands use the same hex and alpha as the render overlay.
+export const FLOOR_BAND_GREEN_HEX = 0x8b9b46;
+export const FLOOR_BAND_RED_HEX = 0xd22a24;
+export const FLOOR_BAND_ALPHA = 0.58;
+const bandRgba = (hex) => `rgba(${(hex >> 16) & 255}, ${(hex >> 8) & 255}, ${hex & 255}, ${FLOOR_BAND_ALPHA})`;
+export const FLOOR_BAND_GREEN = bandRgba(FLOOR_BAND_GREEN_HEX);
+export const FLOOR_BAND_RED = bandRgba(FLOOR_BAND_RED_HEX);
 
 export function floorBandFill(apartments, blockId, floor) {
   const state = floorBandState(apartments, blockId, floor);
