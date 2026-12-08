@@ -2314,7 +2314,23 @@ function renderHooks() {
       if (!$('#filters').hidden) renderFilters();
     },
     resetFilters() { state.filters = defaultFilters(); renderExplorer(); recolor(); if (!$('#filters').hidden) renderFilters(); },
-    onFloor(id, floor) { setView('floor', { tower: id, floor }); },
+    onFloor(id, floor) {
+      // The render has no floor plate of its own. Open the same 3D plan a floor
+      // click builds: coloured apartments, the floor list, and the apartment card.
+      if (!blockOf(id)?.has_data) {
+        state.view = 'block';
+        state.tower = id;
+        state.floor = null;
+        state.apt = null;
+      } else {
+        state.view = 'floor';
+        state.tower = id;
+        state.floor = Number(floor);
+        state.apt = null;
+        state.roof = false;
+      }
+      leaveRender();
+    },
     onRoof(id) { openRoof(id); },
     onSoon(id) { setView('block', { tower: id }); },
     showFloors() { $('#explorer').hidden = false; renderExplorer(); },

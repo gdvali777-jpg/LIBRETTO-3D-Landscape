@@ -848,8 +848,24 @@ test('render range: the second tap on floor 7 opens that floor', async ({ page }
       expect(eight.floor).toBe('8');
     }
     await page.mouse.click(hit.x, hit.y);
-    await expect(page.locator('#explorer .eyebrow')).toContainText('სართული 7');
+    await expect(page.locator('#viewport canvas')).toBeVisible({ timeout: 40000 });
+    await expect(page.locator('#explorer .eyebrow')).toContainText('სართული 7', { timeout: 20000 });
   }
+});
+
+test('render floor click opens the 3D floor plan', async ({ page }) => {
+  await openRenderBlock(page, 'LB');
+  if (page.viewportSize().width <= 768) await clickFloor(page, '9');
+  await clickFloor(page, '9');
+  await expect(page.locator('#viewport canvas')).toBeVisible({ timeout: 40000 });
+  await expect(page.locator('#app')).not.toHaveClass(/is-render/);
+  await expect(page.locator('#explorer .eyebrow')).toContainText('სართული 9');
+  await expect.poll(() => page.evaluate(() => {
+    const s = window.__libretto?.S?.cutawayState?.();
+    return s ? { floor: s.floor, apts: s.apts } : null;
+  }), { timeout: 40000 }).toMatchObject({ floor: 9 });
+  const apts = await page.evaluate(() => window.__libretto.S.cutawayState().apts);
+  expect(apts).toBeGreaterThan(0);
 });
 
 test('360 render: tapping Libretto floor 6 selects that floor', async ({ page }, info) => {
