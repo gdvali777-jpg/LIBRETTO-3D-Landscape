@@ -14,7 +14,7 @@ const source = readFileSync(scriptUrl, 'utf8');
 const doc = JSON.parse(readFileSync(dataUrl, 'utf8'));
 const LABEL = { available: 'თავისუფალი', reserved: 'დაჯავშნილი', sold: 'გაყიდული', queue: 'ჯავშნის რიგი', nfs: 'NFS' };
 
-const asIs = () => doc.apartments.map((a) => ({
+const asIs = (source = doc) => source.apartments.map((a) => ({
   floor: a.floor,
   number: a.number,
   status: LABEL[a.status],
@@ -22,6 +22,43 @@ const asIs = () => doc.apartments.map((a) => ({
   ppm: a.price_per_m2_usd ?? '',
   area: a.area_m2,
 }));
+
+// Status behaviour is checked on a fixed catalog. The live file can lose every
+// queue or sold apartment after a normal sale, and that must not fail the refresh.
+function fixture() {
+  const seed = doc.apartments[0];
+  const specs = [
+    { n: 1, status: 'available', price: 100000, ppm: 2000, area: 50 },
+    { n: 2, status: 'reserved', area: 51 },
+    { n: 3, status: 'sold', area: 52 },
+    { n: 4, status: 'queue', area: 53 },
+    { n: 5, status: 'nfs', area: 54 },
+    { n: 6, status: 'available', price: 230000, ppm: 4578, area: 50.1 },
+    { n: 7, status: 'available', price: 110000, ppm: 2100, area: 52 },
+    { n: 8, status: 'available', price: 120000, ppm: 2200, area: 55 },
+    { n: 9, status: 'reserved', area: 56 },
+    { n: 10, status: 'sold', area: 57 },
+  ];
+  const apartments = specs.map((s) => {
+    const a = structuredClone(seed);
+    a.id = aptId(2, s.n);
+    a.floor = 2;
+    a.number = s.n;
+    a.status = s.status;
+    a.area_m2 = s.area;
+    if (s.status === 'available') {
+      a.price_usd = s.price;
+      a.price_per_m2_usd = s.ppm;
+    } else {
+      delete a.price_usd;
+      delete a.price_per_m2_usd;
+    }
+    return a;
+  });
+  const next = structuredClone(doc);
+  next.apartments = apartments;
+  return next;
+}
 
 test('ids follow the site convention', () => {
   assert.equal(aptId(7, 35), 'LB-07-035');
@@ -45,19 +82,31 @@ test('unchanged catalog: no changes', () => {
 });
 
 test('a sold price in the catalog is not stored, and cents are kept', () => {
-  const rows = asIs();
+  const sample = fixture();
+  const rows = asIs(sample);
   const sold = rows.find((r) => r.status === LABEL.sold);
   sold.price = 999999.99;
   const queued = rows.find((r) => r.status === LABEL.queue);
   queued.price = 123.45;
-  const { changes, errors, doc: next } = applyInventory(doc, rows, { date: '2030-01-01' });
+  const { changes, errors, doc: next } = applyInventory(sample, rows, { date: '2030-01-01' });
   assert.deepEqual(errors, []);
   assert.equal(changes.length, 0);
   assert.equal(next.apartments.some((a) => a.status !== 'available' && a.price_usd != null), false);
 });
 
+test('a catalog with no queue apartments still ignores a sold price', () => {
+  const sample = fixture();
+  sample.apartments = sample.apartments.filter((a) => a.status !== 'queue');
+  const rows = asIs(sample);
+  rows.find((r) => r.status === LABEL.sold).price = 999999.99;
+  const { changes, errors } = applyInventory(sample, rows, { date: '2030-01-01' });
+  assert.deepEqual(errors, []);
+  assert.equal(changes.length, 0);
+});
+
 test('status and price change; price only kept for available, with cents', () => {
-  const rows = asIs();
+  const sample = fixture();
+  const rows = asIs(sample);
   const sold = rows.find((r) => r.status === LABEL.available);
   const soldId = aptId(sold.floor, sold.number);
   sold.status = LABEL.sold;
@@ -66,7 +115,7 @@ test('status and price change; price only kept for available, with cents', () =>
   freed.status = LABEL.available;
   freed.price = 123456.4;
   freed.ppm = 2112.5;
-  const { doc: next, changes, errors } = applyInventory(doc, rows, { date: '2030-01-01' });
+  const { doc: next, changes, errors } = applyInventory(sample, rows, { date: '2030-01-01' });
   assert.deepEqual(errors, []);
   assert.equal(changes.length, 2);
   const a = next.apartments.find((x) => x.id === freedId);
@@ -80,74 +129,79 @@ test('status and price change; price only kept for available, with cents', () =>
   assert.equal(next.apartments.some((x) => x.status !== 'available' && x.price_usd != null), false);
   assert.equal(next.meta.updated, '2030-01-01');
   assert.equal(next.meta.site_snapshot.date, '2030-01-01');
-  assert.equal(next.meta.site_snapshot.time, doc.meta.site_snapshot.time);
+  assert.equal(next.meta.site_snapshot.time, sample.meta.site_snapshot.time);
   assert.match(next.meta.notes[1], /snapshot of 2030-01-01 /);
-  assert.equal(next.blocks[0].snapshot, doc.blocks[0].snapshot);
-  assert.deepEqual(next.apartments.map((x) => [x.id, x.slot, x.type_key, x.outline]), doc.apartments.map((x) => [x.id, x.slot, x.type_key, x.outline]));
+  assert.equal(next.blocks[0].snapshot, sample.blocks[0].snapshot);
+  assert.deepEqual(next.apartments.map((x) => [x.id, x.slot, x.type_key, x.outline]), sample.apartments.map((x) => [x.id, x.slot, x.type_key, x.outline]));
 });
 
 test('one cent is a price change; a fraction of a cent is not', () => {
-  const rows = asIs();
+  const sample = fixture();
+  const rows = asIs(sample);
   const av = rows.find((r) => r.status === LABEL.available);
   av.price = av.price + 0.004;
-  const same = applyInventory(doc, rows);
+  const same = applyInventory(sample, rows);
   assert.deepEqual(same.errors, []);
   assert.equal(same.changes.length, 0);
   av.price = av.price + 0.01;
-  const moved = applyInventory(doc, rows);
+  const moved = applyInventory(sample, rows);
   assert.deepEqual(moved.errors, []);
   assert.equal(moved.changes.length, 1);
   assert.equal(moved.changes[0].to.price, Math.round((av.price) * 100) / 100);
 });
 
 test('catalog price per m2 is kept when it is not price divided by area', () => {
-  const rows = asIs();
-  const { changes, errors, doc: next } = applyInventory(doc, rows);
+  const sample = fixture();
+  const rows = asIs(sample);
+  const { changes, errors, doc: next } = applyInventory(sample, rows);
   assert.deepEqual(errors, []);
   assert.equal(changes.length, 0);
-  const a = next.apartments.find((x) => x.id === 'LB-02-002');
+  const a = next.apartments.find((x) => x.id === aptId(2, 6));
   assert.equal(a.price_per_m2_usd, 4578);
   assert.notEqual(Math.round((a.price_usd / a.area_m2) * 100) / 100, a.price_per_m2_usd);
 });
 
 test('area change is recorded and other areas stay', () => {
-  const rows = asIs();
-  const row = rows.find((r) => aptId(r.floor, r.number) === 'LB-02-002');
+  const sample = fixture();
+  const rows = asIs(sample);
+  const row = rows.find((r) => aptId(r.floor, r.number) === aptId(2, 1));
   row.area = row.area + 1.25;
-  const { changes, errors, doc: next } = applyInventory(doc, rows, { date: '2030-01-01' });
+  const { changes, errors, doc: next } = applyInventory(sample, rows, { date: '2030-01-01' });
   assert.deepEqual(errors, []);
   assert.equal(changes.length, 1);
   assert.equal(changes[0].to.area, row.area);
-  assert.equal(next.apartments.find((a) => a.id === 'LB-02-002').area_m2, row.area);
-  const other = next.apartments.find((a) => a.id === 'LB-02-003');
-  assert.equal(other.area_m2, doc.apartments.find((a) => a.id === 'LB-02-003').area_m2);
+  assert.equal(next.apartments.find((a) => a.id === aptId(2, 1)).area_m2, row.area);
+  const other = next.apartments.find((a) => a.id === aptId(2, 2));
+  assert.equal(other.area_m2, sample.apartments.find((a) => a.id === aptId(2, 2)).area_m2);
 });
 
 test('refuses: missing apartment, extra apartment, duplicate, unknown status, available without price', () => {
-  const missing = applyInventory(doc, asIs().slice(1));
+  const sample = fixture();
+  const missing = applyInventory(sample, asIs(sample).slice(1));
   assert.match(missing.errors.join(), /missing in Bitrix/);
-  assert.equal(missing.doc, doc);
+  assert.equal(missing.doc, sample);
 
-  const rows = asIs();
+  const rows = asIs(sample);
   rows.push({ floor: 2, number: 1, status: LABEL.sold, price: 1 });
   rows.push({ floor: 99, number: 1, status: LABEL.sold, price: 1 });
   rows[0].status = 'რაღაც';
   const av = rows.find((r) => r.status === LABEL.available);
   av.price = '';
-  const r = applyInventory(doc, rows);
+  const r = applyInventory(sample, rows);
   const e = r.errors.join('\n');
   assert.match(e, /unknown status/);
   assert.match(e, /duplicate/);
   assert.match(e, /not on the site/);
   assert.match(e, /available without price/);
-  assert.equal(r.doc, doc);
+  assert.equal(r.doc, sample);
 });
 
 test('refuses a mass status change above the limit', () => {
-  const rows = asIs().map((r) => ({ ...r, status: LABEL.sold }));
-  const r = applyInventory(doc, rows);
+  const sample = fixture();
+  const rows = asIs(sample).map((r) => ({ ...r, status: LABEL.sold }));
+  const r = applyInventory(sample, rows);
   assert.match(r.errors.join(), /refusing/);
-  assert.equal(r.doc, doc);
+  assert.equal(r.doc, sample);
 });
 
 test('writer changes one apartment and keeps the file number style', () => {
