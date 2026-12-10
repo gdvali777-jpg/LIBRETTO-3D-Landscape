@@ -29,7 +29,11 @@ test('UI smoke success is recorded only for the commit smoke tested', () => {
   assert.doesNotMatch(refresh, /success UI smoke \$SHA/);
   assert.match(refresh, /GH_REPO: \$\{\{ github\.repository \}\}/);
   assert.match(refresh, /gh workflow run pages\.yml --ref main/);
+  assert.match(refresh, /databaseId > /);
   assert.doesNotMatch(refresh, /--admin/);
+  assert.match(refresh, /cron: '25 6,18 \* \* 1-6'/);
+  assert.match(refresh, /cron: '50 6,18 \* \* 1-6'/);
+  assert.match(refresh, /refresh-slot\.mjs --from-github/);
 });
 
 test('data preflight does not pin an available-apartment count', () => {

@@ -16,7 +16,12 @@ name: Refresh inventory from Bitrix
 
 on:
   schedule:
-    - cron: '0 6,18 * * 1-6'   # 10:00 and 22:00 Asia/Tbilisi, Monday to Saturday (06:00 and 18:00 UTC)
+    # 10:00 and 22:00 Asia/Tbilisi, Monday to Saturday. The later two are backups:
+    # GitHub often starts the first cron late or not at all. A backup does nothing
+    # when a successful refresh already covered that slot.
+    - cron: '0 6,18 * * 1-6'
+    - cron: '25 6,18 * * 1-6'
+    - cron: '50 6,18 * * 1-6'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -51,22 +56,38 @@ jobs:
         with:
           node-version: 22
 
+      - name: Decide whether this slot still needs a refresh
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: node scripts/refresh-slot.mjs --from-github
+
       - name: Check data tests
+        if: steps.gate.outputs.run != 'false'
         run: node --test tests/data/*.test.mjs
 
       - name: Read Bitrix and update the data file
+        if: steps.gate.outputs.run != 'false'
         env:
           BITRIX_WEBHOOK_URL: ${{ secrets.BITRIX_WEBHOOK_URL }}
         run: |
+          set -o pipefail
           if [ "${{ inputs.dry_run }}" = "true" ]; then
-            node scripts/refresh-inventory.mjs --from-bitrix --dry-run
+            node scripts/refresh-inventory.mjs --from-bitrix --dry-run | tee /tmp/bitrix-out.txt
           else
-            node scripts/refresh-inventory.mjs --from-bitrix
+            node scripts/refresh-inventory.mjs --from-bitrix | tee /tmp/bitrix-out.txt
           fi
+          line=$(grep -F 'Changes:' /tmp/bitrix-out.txt | tail -1 || true)
+          {
+            echo "### Bitrix"
+            echo ""
+            echo "${line:-The catalog read finished without a change summary.}"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Open a pull request
         id: publish
-        if: ${{ inputs.dry_run != true }}
+        if: ${{ inputs.dry_run != true && steps.gate.outputs.run != 'false' }}
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -103,6 +124,15 @@ jobs:
             echo "pr=$url"
             echo "sha=$sha"
           } >> "$GITHUB_OUTPUT"
+
+      - name: Explain a failed refresh
+        if: failure()
+        run: |
+          {
+            echo "### Refresh failed"
+            echo ""
+            echo "A step above failed, so this run did not finish the publish. The job log names the step. A normal catalog change must not be what failed the data tests."
+          } >> "$GITHUB_STEP_SUMMARY"
 
   smoke:
     needs: refresh
@@ -184,7 +214,7 @@ jobs:
           deploy=""
           for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
             deploy=$(gh run list --workflow=pages.yml --event workflow_dispatch --limit 5 \
-              --json databaseId,headSha --jq "map(select(.databaseId != ${prev:-0} and .headSha == \"$merged\"))[0].databaseId")
+              --json databaseId,headSha --jq "map(select(.databaseId > ${prev:-0} and .headSha == \"$merged\"))[0].databaseId")
             if [ -n "$deploy" ] && [ "$deploy" != "null" ]; then
               break
             fi
