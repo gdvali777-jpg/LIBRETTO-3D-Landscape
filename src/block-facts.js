@@ -1,8 +1,9 @@
+import { tr } from './i18n-rtl.js';
 import { PROJECT } from './project.config.js';
 
 // Libretto info card (Marketing & Sales / 14_Info-Card) and the SA sheet (13_SA EXL).
 // Numbers are copied from those sources, not calculated. Commercial space and parking are labels only.
-const L = (ka, en, ru) => ({ ka, en, ru });
+const L = (ka, en, ru) => ({ ka, en, ru, he: tr('he', en), ar: tr('ar', en) });
 const S = (text) => L(text, text, text);
 const row = (label, lines) => ({ label, lines });
 const group = (title, rows) => ({ title, rows });

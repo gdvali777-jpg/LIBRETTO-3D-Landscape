@@ -1,3 +1,4 @@
+import { addLangs } from './i18n-rtl.js';
 // Libretto by Biograpi Living. Measurements and wording for the site live in this file.
 // Counts and heights are from the info card (14_Info-Card) and the SA sheet (13_SA EXL).
 // The ground floor is commercial (label only). There is no unit inventory for it.
@@ -77,3 +78,5 @@ export function plateOf(floor) {
   const f = Number(floor);
   return Object.keys(PROJECT.plates).find((k) => PROJECT.plates[k].includes(f)) || null;
 }
+
+addLangs(PROJECT);
